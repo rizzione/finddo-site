@@ -55,8 +55,9 @@ h2{font-size:clamp(28px,3.6vw,40px);letter-spacing:-.025em;line-height:1.12;marg
 .step .phone{width:250px;box-shadow:0 20px 50px rgba(15,40,55,.18)}
 .num{display:inline-flex;width:40px;height:40px;border-radius:12px;background:var(--amber);font-weight:800;align-items:center;justify-content:center;font-size:18px}
 .step h3{font-size:clamp(22px,2.6vw,28px);letter-spacing:-.015em;margin:14px 0 10px}.step p{color:var(--muted);font-size:17px;margin:0;max-width:30em}
-.cgrid{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
-.cgrid li{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-weight:600;font-size:15px}
+.cgrid{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.cgrid li{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-weight:600;font-size:15px;min-width:0}
+.cgrid li span{white-space:nowrap;hyphens:none;min-width:0}
 .cgrid .i{width:36px;height:36px;padding:7px;border-radius:10px;background:#FFF5D1;color:#8a6500}
 .pgrid{display:grid;grid-template-columns:1fr auto;gap:72px;align-items:center;max-width:980px}
 .pgrid .phone{width:270px;box-shadow:0 20px 50px rgba(15,40,55,.18)}
@@ -97,4 +98,4 @@ footer .fgrid a:not(.brand){display:block;color:#aab3bf;text-decoration:none;mar
  .pgrid{grid-template-columns:1fr;gap:40px}.pgrid .phone{margin:0 auto;width:240px}
  .fgrid{grid-template-columns:1fr 1fr}section{padding:64px 0}
 }
-@media (max-width:480px){.b4{grid-template-columns:1fr}.hphones{height:400px}.hphones .phone{width:185px}.fgrid{grid-template-columns:1fr}.cgrid{grid-template-columns:1fr 1fr}.cgrid li{padding:12px;font-size:14px;gap:10px}}
+@media (max-width:480px){.b4{grid-template-columns:1fr}.hphones{height:400px}.hphones .phone{width:185px}.fgrid{grid-template-columns:1fr}.cgrid{grid-template-columns:1fr 1fr;gap:10px}.cgrid li{flex-direction:column;align-items:flex-start;padding:14px;font-size:14.5px;gap:10px}}
