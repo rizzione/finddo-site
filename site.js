@@ -53,6 +53,12 @@
   });
 
   if (!wl) return;
+  // links from area pages: /?s=Servico&p=profissional#lista
+  try {
+    var ps = new URLSearchParams(location.search);
+    if (ps.get('p')) setPapel(ps.get('p'));
+    if (ps.get('s')) wl.servico.value = ps.get('s').slice(0, 160);
+  } catch (e) {}
   wl.addEventListener('change', function (e) { if (e.target.name === 'papel') label(); });
   wl.addEventListener('submit', function (e) {
     e.preventDefault();
