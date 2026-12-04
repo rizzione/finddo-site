@@ -202,3 +202,10 @@ button[disabled]{opacity:.7;cursor:wait}
 .hubc:hover{border-color:var(--peacock)}.hh{display:flex;align-items:center;gap:12px;color:var(--ink);font-size:18px}
 .hh .i{width:40px;height:40px;padding:9px;border-radius:12px;background:#FFF5D1;color:#8a6500}
 @media (max-width:700px){.mini{grid-template-columns:1fr}.ah{flex-direction:column;gap:12px}.ah>.i{margin:0}}
+
+.prose h2{font-size:clamp(24px,3vw,30px);margin:36px 0 10px}.prose h2:first-child{margin-top:0}
+.prose p{color:#374151;font-size:17px;margin:0 0 14px}
+.vals{list-style:none;padding:0;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;max-width:1080px}
+.vals li{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;display:grid;gap:6px;align-content:start}
+.vals .i{width:40px;height:40px;padding:9px;border-radius:12px;background:var(--peacock-soft);color:var(--peacock);margin-bottom:6px}
+.vals span{color:var(--muted);font-size:15px}

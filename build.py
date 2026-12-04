@@ -101,8 +101,48 @@ rehead('termos/index.html', 'Termos de Uso | FindDO', 'Regras de uso da platafor
 rehead('excluir-conta/index.html', 'Excluir conta | FindDO', 'Como pedir a exclusão da sua conta FindDO e dos seus dados.', '/excluir-conta/')
 rehead('404.html', 'Página não encontrada | FindDO', 'Página não encontrada.', '/404.html', robots='noindex')
 
+# ---------- keep header/footer the same on every page ----------
+for f in ['privacidade/index.html', 'termos/index.html', 'excluir-conta/index.html', '404.html']:
+    s = open(f).read()
+    s = re.sub(r'<header class="nav">.*?</header>\n', lambda m: NAV, s, flags=re.S)
+    s = s[:s.index('<footer>')] + FOOT
+    open(f, 'w').write(s)
+
+# ---------- about ----------
+vals = [('tag', 'Transparência', 'Você vê o preço antes de contratar. Se algo mudar, o novo valor só vale com o seu aceite.'),
+        ('shield', 'Confiança', 'Todo profissional passa por verificação de documentos antes do primeiro serviço.'),
+        ('lock', 'Segurança', 'O pagamento fica guardado e só é liberado quando o serviço termina.'),
+        ('user', 'Respeito ao profissional', 'Sem mensalidade e sem pagar para ver pedido. O profissional define o próprio preço.'),
+        ('doc', 'Privacidade', 'Tratamos seus dados conforme a LGPD e só usamos o necessário para o serviço acontecer.')]
+vals_html = ''.join(f'<li>{ic(i)}<b>{t}</b><span>{d}</span></li>' for i, t, d in vals)
+about_ld = {'@context': 'https://schema.org', '@graph': [ORG, {'@type': 'AboutPage', 'url': SITE + '/sobre/', 'name': 'Sobre a FindDO', 'about': {'@id': SITE + '/#org'}}, crumbs([('Início', '/'), ('Sobre nós', '/sobre/')])]}
+os.makedirs('sobre', exist_ok=True)
+open('sobre/index.html', 'w').write(head('Sobre nós | FindDO', 'A FindDO conecta clientes, profissionais e empresas a serviços de todo tipo, com preço claro, profissionais verificados e pagamento protegido.', '/sobre/', about_ld) + f'''{NAV}<main>
+<section class="ahero"><div class="wrap"><nav class="crumbs" aria-label="Você está em"><a href="/">Início</a><span>/</span><span aria-current="page">Sobre nós</span></nav>
+<h1>Sobre a FindDO</h1><p class="lead">Queremos que contratar qualquer serviço seja simples: encontrar alguém de confiança, saber o preço antes e pagar com segurança.</p></div></section>
+<section><div class="wrap narrow prose">
+<h2>Por que existimos</h2>
+<p>Contratar um serviço ainda dá trabalho. A gente pede indicação no grupo da família, espera orçamento que demora dias, não sabe se o preço é justo e, no fim, paga e torce para dar certo.</p>
+<p>Do outro lado, bons profissionais perdem tempo com orçamentos que não fecham, dependem do boca a boca e muitas vezes não têm garantia de que vão receber.</p>
+<p>A FindDO existe para resolver os dois lados ao mesmo tempo.</p>
+<h2>O que fazemos</h2>
+<p>A FindDO é um app que conecta quem precisa de um serviço a profissionais verificados. São mais de 70 tipos de serviço, de eletricista e manicure a contador, fotógrafo e engenheiro. O cliente descreve o que precisa, vê o preço e contrata. O profissional recebe pedidos já descritos e tem o pagamento garantido. Empresas encontram prestadores para manutenção, limpeza, tecnologia e consultoria no mesmo lugar.</p>
+</div></section>
+<section class="alt"><div class="wrap"><h2 class="h2s" style="text-align:center">No que acreditamos</h2><ul class="vals">{vals_html}</ul></div></section>
+<section><div class="wrap narrow prose">
+<h2>Onde estamos</h2>
+<p>Começamos pelo Sudeste, com lançamento previsto para janeiro de 2027 no Espírito Santo, em Minas Gerais, no Rio de Janeiro e em São Paulo. Depois, queremos chegar ao Brasil inteiro.</p>
+<h2>Quem somos</h2>
+<p>Somos um time pequeno, construindo a FindDO junto com os primeiros profissionais e clientes. Cada sugestão que recebemos vira melhoria no app.</p>
+<h2>Fale com a gente</h2>
+<p>Dúvidas, parcerias ou imprensa: <a href="mailto:contato@finddo.com.br">contato@finddo.com.br</a>.<br>Ajuda com o app: <a href="mailto:suporte@finddo.com.br">suporte@finddo.com.br</a>.</p>
+<p class="acta"><a class="btn pri" href="/#lista">Entrar na lista de espera</a></p>
+</div></section>
+</main>
+{FOOT}''')
+
 # ---------- sitemap + robots ----------
-urls = ['/', '/servicos/'] + [f'/servicos/{a[0]}/' for a in AREAS] + ['/privacidade/', '/termos/', '/excluir-conta/']
+urls = ['/', '/sobre/', '/servicos/'] + [f'/servicos/{a[0]}/' for a in AREAS] + ['/privacidade/', '/termos/', '/excluir-conta/']
 open('sitemap.xml', 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
     ''.join(f'  <url><loc>{SITE}{u}</loc><lastmod>{TODAY}</lastmod></url>\n' for u in urls) + '</urlset>\n')
 open('robots.txt', 'w').write(f'User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n')
