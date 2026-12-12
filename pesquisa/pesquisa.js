@@ -1,164 +1,270 @@
-/* FindDO — pesquisa "Como você consegue e organiza seus atendimentos hoje?"
-   Mesmas perguntas do Google Forms, uma por tela, com rascunho salvo no aparelho e envio para o Supabase. */
+/* FindDO — pesquisa de acesso antecipado (clientes e profissionais).
+   Uma pergunta por tela, 9 perguntas por jornada. Resposta anônima vai para survey_responses;
+   a lista de espera opcional no final vai para waitlist. */
 (function () {
   'use strict';
-  var SB = 'https://ojxmkynwvaendusfwvbw.supabase.co/rest/v1/survey_responses';
+  var API = 'https://ojxmkynwvaendusfwvbw.supabase.co/rest/v1/';
   var KEY = 'sb_publishable_jk5vFTiGSpD97bvya1pdyA_eIjNrRqR';
-  var STORE = 'finddo-pesquisa-v1';
-  var AREAS = ['Saúde e Bem-estar', 'Beleza e Estética', 'Educação e Aulas', 'Consultoria e Negócios', 'Tecnologia e Design', 'Reparos e Serviços Gerais', 'Artes, Cultura e Entretenimento', 'Assistência Técnica', 'Serviços Domésticos', 'Eventos e Festas', 'Automotivo', 'Marketing e Comunicação', 'Logística e Transporte', 'Jurídico e Contábil', 'Engenharia e Projetos', 'Meio Ambiente e Sustentabilidade', 'Segurança do Trabalho e Treinamentos', 'Construção, Reformas e Manutenção'];
-  var STEPS = ['Seu trabalho', 'Seu dia a dia', 'O aplicativo', 'Para terminar'];
-  var FEATS = [['nota_divulgacao', 'Divulgação', 'Seu perfil aparece para novos clientes'], ['nota_agendamento', 'Agendamento automático', 'O cliente marca sozinho nos seus horários livres'], ['nota_pagamento', 'Pagamento integrado', 'O cliente paga pelo app e você recebe sem cobrar'], ['nota_aviso', 'Aviso de agendamento', 'Lembrete automático para o cliente não faltar']];
-  var S = [
-    { id: 'area', step: 0, title: 'Sua área', q: 'Qual é a sua área de atuação?', type: 'choice', opts: AREAS, other: true, search: true },
-    { id: 'atendimento', step: 0, title: 'Seu atendimento', q: 'Como você atende seus clientes?', type: 'choice', opts: ['Presencial, em espaço próprio', 'Em domicílio', 'Online', 'Híbrido'] },
-    { id: 'volume', step: 0, title: 'Seu volume', q: 'Quantos atendimentos você faz por semana?', type: 'choice', opts: ['Até 5', '6 a 15', '16 a 30', 'Mais de 30'], micro: 'Uma estimativa já ajuda.' },
-    { id: 'tabela_precos', step: 0, title: 'Preços no perfil', q: 'Você acredita que uma tabela clara de preços e um catálogo de serviços no seu perfil ajudariam a atrair mais clientes e fechar negócios mais rápido?', type: 'choice', opts: ['Sim', 'Talvez (depende do tipo de serviço)', 'Não, prefiro fazer orçamentos personalizados'] },
-    { id: 'canais', step: 1, title: 'Seus clientes', sub: 'Pode marcar mais de um.', q: 'Por quais canais você capta clientes hoje?', type: 'multi', other: true, opts: ['Indicação / boca a boca', 'Instagram e redes sociais', 'WhatsApp', 'Google / site próprio', 'Outros apps e marketplaces', 'Anúncios pagos'] },
-    { id: 'desafios', step: 1, title: 'Seus desafios', sub: 'Escolha até 3.', q: 'Quais são seus maiores desafios?', type: 'multi', max: 3, opts: ['Captar novos clientes', 'Faltas e cancelamentos', 'Organizar a agenda', 'Receber pagamentos', 'Definir preços', 'Divulgar o trabalho', 'Tempo com mensagens'] },
-    { id: 'notas', step: 2, title: 'O que ajudaria', sub: '1 = não ajudaria · 5 = ajudaria muito', q: 'Quanto cada funcionalidade ajudaria no seu dia a dia?', type: 'scale' },
-    { id: 'usaria', step: 2, title: 'Sua opinião', q: 'Você usaria um aplicativo assim?', type: 'choice', opts: ['Com certeza usaria', 'Provavelmente usaria', 'Não tenho certeza', 'Provavelmente não usaria', 'Com certeza não usaria'] },
-    { id: 'modelo_cobranca', step: 2, title: 'Como pagar pelo app', q: 'Qual modelo de cobrança você prefere?', type: 'choice', opts: ['Taxa por transação (uma porcentagem só quando você atende)', 'Mensalidade fixa (valor fixo por mês, sem taxa por atendimento)', 'Freemium (plano básico gratuito e recursos avançados pagos)'] },
-    { id: 'nao_pode_faltar', step: 2, title: 'Sua ideia', sub: 'Opcional.', q: 'O que não pode faltar em um app como este?', type: 'textarea', req: false, max: 500, ph: 'Ex.: resposta rápida aos clientes, lembrete de horário…' },
-    { id: 'beta', step: 3, title: 'Testes beta', q: 'Quer participar dos testes beta e usar o app antes de todo mundo?', type: 'choice', opts: ['Sim', 'Não'] },
-    { id: 'contato', step: 3, title: 'Seus dados', sub: 'Quase lá.', q: 'Como falamos com você?', type: 'contact' }
+  var URL_PESQUISA = 'https://finddo.com.br/pesquisa/';
+
+  var AREAS = ['Casa e reparos', 'Construção e reforma', 'Beleza e bem-estar', 'Limpeza', 'Assistência técnica', 'Consultoria e negócios', 'Tecnologia e design', 'Aulas', 'Eventos', 'Autos', 'Pets', 'Mudanças e fretes', 'Outro'];
+  var NADA = 'Nada me impediria';
+
+  var PRO = [
+    { id: 'area', ch: 'Seu trabalho', type: 'single', cols: 2, t: 'Qual é a sua <em>área</em> de atuação?', o: AREAS },
+    { id: 'cidade', type: 'text', t: 'Em qual cidade você atende?', ph: 'Ex.: Belo Horizonte, MG' },
+    { id: 'canais', type: 'multi', t: 'Como você consegue clientes hoje?', s: 'Marque todas que valem para você.', o: ['Indicação, boca a boca', 'WhatsApp (status e grupos)', 'Instagram ou Facebook', 'Google', 'Apps e sites de serviços', 'Outro'] },
+    { id: 'dificuldades', type: 'multi', max: 3, t: 'O que mais <em>atrapalha</em> o seu trabalho?', s: 'Escolha até 3.', o: ['Agenda com horários vazios', 'Muito tempo fazendo orçamento', 'Cliente pede orçamento e some', 'Faltas e cancelamentos', 'Atraso ou calote no pagamento', 'Cliente que pechincha', 'Divulgar meu trabalho', 'Pagar anúncio que não vira serviço'] },
+    { id: 'x', ch: 'A FindDO', type: 'reveal', img: '/img/painel-pro.webp', t: 'Agora imagine a <em>FindDO</em> no seu bolso.', f: ['Seu perfil com fotos, avaliações e preços, visto por clientes da sua região.', 'O cliente escolhe você e marca direto na sua agenda.', 'Você só atende pedido já pago. O dinheiro é garantido.', 'Sem orçamento um a um: com preço tabelado, o cliente contrata na hora.'] },
+    { id: 'usaria', type: 'single', t: 'Você usaria um app assim para <em>receber pedidos e pagamentos</em>?', o: ['Sim, com certeza', 'Provavelmente sim', 'Talvez', 'Provavelmente não', 'Não'] },
+    { id: 'tabela', type: 'single', t: 'Você colocaria <em>preço fixo</em> nos seus serviços, para o cliente contratar sem pedir orçamento?', o: ['Sim, em quase todos', 'Na maioria, com orçamento só em casos especiais', 'Só se o app me ajudasse a montar a tabela', 'Não, prefiro fazer orçamento'] },
+    { id: 'taxa', ch: 'Quanto custa', type: 'single', t: 'O cadastro é grátis e você paga uma taxa <em>só quando recebe</em> um pedido. Qual taxa seria justa?', o: ['Até 5%', '5% a 10%', '10% a 15%', '15% a 20%', 'Prefiro uma mensalidade fixa', 'Não pagaria nada'] },
+    { id: 'chance', ch: 'Quase lá', type: 'scale', t: 'De 0 a 10, qual a chance de você se cadastrar no <em>primeiro mês</em>?' },
+    { id: 'barreiras', type: 'multi', t: 'O que poderia fazer você <em>não usar</em>?', s: 'Marque todas que valem para você.', o: ['O valor da taxa', 'Medo de não chegar cliente', 'Preço fixo não serve para o meu serviço', 'Não confio em app segurando meu dinheiro', 'Dificuldade com tecnologia', 'Prefiro falar direto com o cliente', NADA] }
   ];
 
-  var st = { a: {}, i: 0, view: 'intro' };
-  var root = document.getElementById('app');
-  var $ = function (s) { return document.querySelector(s); };
-  function h(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function has(a, v) { return Array.isArray(a) && a.indexOf(v) > -1; }
-  function save() { try { localStorage.setItem(STORE, JSON.stringify({ a: st.a, i: st.i })); } catch (e) {} var el = $('#saved'); if (el) { el.classList.add('on'); clearTimeout(save.t); save.t = setTimeout(function () { el.classList.remove('on'); }, 1400); } }
-  function load() { try { return JSON.parse(localStorage.getItem(STORE) || 'null'); } catch (e) { return null; } }
-  function clearStore() { try { localStorage.removeItem(STORE); } catch (e) {} }
-  var CHECK = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
-  var BACK = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+  var CLI = [
+    { id: 'cidade', ch: 'Sobre você', type: 'text', t: 'Em qual cidade você mora?', ph: 'Ex.: Vitória, ES' },
+    { id: 'frequencia', type: 'single', t: 'Com que frequência você <em>contrata</em> algum serviço?', s: 'Diarista, eletricista, manicure, técnico, aulas…', o: ['Toda semana', 'Todo mês', 'A cada 2 ou 3 meses', 'Poucas vezes por ano'] },
+    { id: 'como_encontra', type: 'single', t: 'Como você encontrou o <em>último</em> profissional que contratou?', o: ['Indicação de conhecidos', 'Grupo de WhatsApp ou do condomínio', 'Google', 'Instagram', 'App ou site de serviços', 'Já conhecia'] },
+    { id: 'dificuldades', type: 'multi', max: 3, t: 'O que mais <em>dá trabalho</em> na hora de contratar?', s: 'Escolha até 3.', o: ['Saber em quem confiar', 'Esperar orçamento', 'Não saber se o preço é justo', 'Profissional que atrasa ou não aparece', 'Encaixar na minha rotina', 'Negociar pelo WhatsApp', 'Receber um desconhecido em casa', 'Nenhuma garantia se ficar ruim'] },
+    { id: 'x', ch: 'A FindDO', type: 'reveal', img: '/img/home.webp', t: 'Agora imagine resolver tudo <em>num só app.</em>', f: ['Profissionais avaliados da sua região, todos num lugar.', 'Você vê o preço final antes de contratar, sem pedir orçamento.', 'Escolhe quem vai atender e marca o horário em poucos toques.', 'Paga pelo app, e o profissional só recebe depois do serviço feito.'] },
+    { id: 'interesse', type: 'single', t: 'Um app para <em>escolher, ver o preço, agendar e pagar</em> seria útil para você?', o: ['Muito útil', 'Útil', 'Tanto faz', 'Pouco útil', 'Nada útil'] },
+    { id: 'preco', type: 'single', t: 'Você prefere contratar com o <em>preço já definido</em> ou pedir orçamento?', o: ['Preço já definido', 'Depende do serviço', 'Pedir orçamento e negociar'] },
+    { id: 'pagamento', type: 'single', t: 'Você pagaria pelo app <em>antes</em>, se o profissional só recebesse depois do serviço feito?', o: ['Sim', 'Sim, mas só no cartão', 'Prefiro pagar depois do serviço', 'Não'] },
+    { id: 'servicos', ch: 'Quase lá', type: 'multi', max: 3, cols: 2, t: 'Quais serviços você contrataria <em>primeiro</em> pela FindDO?', s: 'Escolha até 3.', o: ['Limpeza e diarista', 'Elétrica e hidráulica', 'Montagem de móveis', 'Pintura e reformas', 'Beleza em casa', 'Assistência técnica', 'Aulas particulares', 'Serviços para pets', 'Eventos', 'Autos', 'Mudanças e fretes', 'Consultoria'] },
+    { id: 'chance', type: 'scale', t: 'De 0 a 10, qual a chance de você usar a FindDO nos <em>próximos 3 meses</em>?' }
+  ];
 
-  function renderIntro() {
-    var d = load();
-    root.innerHTML = '<section class="screen intro" aria-labelledby="t"><p class="kicker">Pesquisa FindDO</p>' +
-      '<h1 id="t">Como você consegue e organiza seus atendimentos hoje?</h1>' +
-      '<p class="sub">Estamos criando um app para profissionais autônomos que reúne clientes, agenda e recebimentos num só lugar. Sua opinião vai definir o que ele faz.</p>' +
-      '<p class="micro">São 12 perguntas rápidas e leva cerca de 3 minutos. Se precisar parar, suas respostas ficam salvas neste aparelho.</p>' +
-      (d && d.i > 0 ? '<div class="resume"><p>Você já começou a responder.</p><button class="btn pri" data-act="resume">Continuar de onde parei</button><button class="btn link" data-act="restart">Começar de novo</button></div>' : '<button class="btn pri big" data-act="start">Começar</button>') +
-      '</section>';
+  var app = document.getElementById('app'), prog = document.getElementById('prog'), fill = document.getElementById('fill'), count = document.getElementById('count');
+  var qs = new URLSearchParams(location.search);
+  var REF = (qs.get('ref') || '').slice(0, 20), ORIGEM = (qs.get('utm_source') || qs.get('origem') || '').slice(0, 40);
+  var RID = Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4);
+  var st = { perfil: null, a: {}, o: {}, i: 0, sent: false };
+  var L = 'ABCDEFGHIJKLMN';
+  var CK = '<svg class="ck" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
+  var ARROW = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+  var GOLD = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#FFC928"/><path d="M7 12.5l3.2 3.2L17 9" stroke="#0D4F68" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+  function h(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function list() { return st.perfil === 'pro' ? PRO : CLI; }
+  function questions() { return list().filter(function (q) { return q.type !== 'reveal'; }); }
+  function cur() { return list()[st.i]; }
+  function track(ev) { try { if (window.gtag) gtag('event', ev); } catch (e) {} }
+
+  /* ---------- intro ---------- */
+  function intro() {
+    document.body.classList.add('intro-on');
+    prog.hidden = true; count.textContent = '';
+    var chk = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
+    app.innerHTML =
+      '<section class="hero"><div class="wrap screen">' +
+        '<p class="tag"><i></i>Pesquisa de acesso antecipado</p>' +
+        '<h1>Contratar e prestar serviços vai ficar <em>muito mais simples.</em></h1>' +
+        '<p>Estamos criando a FindDO, o app para encontrar, contratar e resolver. Conte como é hoje e ajude a construir o que vem aí.</p>' +
+        '<ul class="chips"><li>' + chk + '2 minutos</li><li>' + chk + '9 perguntas</li><li>' + chk + 'Resposta anônima</li></ul>' +
+      '</div></section>' +
+      '<section class="pick wrap screen"><h2>Para começar, você está mais para…</h2><div class="cards">' +
+        card('pro', 'Quem presta serviços', 'Sou profissional ou tenho um negócio de serviços.', '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>') +
+        card('cli', 'Quem contrata serviços', 'Preciso de diarista, eletricista, manicure, técnico…', '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>') +
+      '</div><p class="trust">Se você faz os dois, escolha o que mais pesa no seu dia a dia.</p></section>';
   }
-  function chips(name, opts, val, multi) {
-    return opts.map(function (o, i) { var on = multi ? has(val, o) : val === o; return '<button type="button" class="opt' + (on ? ' on' : '') + '" data-opt="' + h(o) + '" aria-pressed="' + on + '">' + (i < 9 ? '<kbd>' + (i + 1) + '</kbd>' : '') + '<span>' + h(o) + '</span><i>' + CHECK + '</i></button>'; }).join('');
+  function card(v, t, d, path) {
+    return '<button class="pcard" data-perfil="' + v + '"><span class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + path + '</svg></span><span><b>' + t + '</b><span>' + d + '</span></span><span class="go">' + ARROW + '</span></button>';
   }
-  function fieldHTML(s) {
-    var v = st.a[s.id];
-    if (s.type === 'choice') return '<div class="opts' + (s.opts.length > 6 ? ' grid' : '') + '">' + (s.search ? '<input class="inp search" id="flt" type="search" placeholder="Digite para filtrar" autocomplete="off">' : '') + chips(s.id, s.opts, v, false) + '</div>' + (s.other ? '<label class="other"><span>Outra</span><input type="text" maxlength="80" data-other value="' + h(v && s.opts.indexOf(v) < 0 ? v : '') + '" placeholder="Escreva sua área"></label>' : '');
-    if (s.type === 'multi') { var vals = v || [], oth = vals.filter(function (x) { return s.opts.indexOf(x) < 0; }); return '<div class="opts">' + chips(s.id, s.opts, vals, true) + '</div>' + (s.other ? '<label class="other"><span>Outro</span><input type="text" maxlength="80" data-other value="' + h(oth.join(', ')) + '" placeholder="Escreva aqui"></label>' : ''); }
-    if (s.type === 'textarea') return '<textarea class="inp" id="f" rows="5" maxlength="' + s.max + '" placeholder="' + h(s.ph) + '">' + h(v || '') + '</textarea><p class="count"><span id="cnt">' + (v || '').length + '</span>/' + s.max + '</p>';
-    if (s.type === 'scale') { v = v || {}; return FEATS.map(function (f) { return '<div class="scale-row"><p class="scale-name">' + h(f[1]) + '<small>' + h(f[2]) + '</small></p><div class="scale" role="radiogroup" aria-label="' + h(f[1]) + '">' + [1, 2, 3, 4, 5].map(function (n) { return '<button type="button" class="dot' + (v[f[0]] === n ? ' on' : '') + '" data-scale="' + f[0] + '" data-n="' + n + '" role="radio" aria-checked="' + (v[f[0]] === n) + '">' + n + '</button>'; }).join('') + '</div></div>'; }).join('') + '<div class="scale-legend"><span>Não ajudaria</span><span>Ajudaria muito</span></div>'; }
-    if (s.type === 'contact') { v = v || {}; return '<label class="fld"><span>Seu nome</span><input class="inp" id="cn" autocomplete="name" maxlength="120" value="' + h(v.nome || '') + '"></label><label class="fld"><span>Seu e-mail</span><input class="inp" id="ce" type="email" autocomplete="email" maxlength="160" value="' + h(v.email || '') + '" placeholder="voce@email.com"></label>' +
-      '<label class="ck"><input type="checkbox" id="ok"' + (v.ok ? ' checked' : '') + '><span>Autorizo a FindDO a usar minhas respostas nesta pesquisa e a entrar em contato' + (st.a.beta === 'Sim' ? ' sobre os testes beta' : '') + ', conforme a <a href="/privacidade/" target="_blank" rel="noopener">Política de Privacidade</a>.</span></label>'; }
-    return '';
-  }
-  function renderQ() {
-    var s = S[st.i];
-    var bar = STEPS.map(function (n, k) { var same = S.filter(function (x) { return x.step === k; }), w = k < s.step ? 100 : k === s.step ? Math.round(100 * same.indexOf(s) / same.length) : 0; return '<span class="seg"><i style="width:' + w + '%"></i></span>'; }).join('');
-    root.innerHTML = '<section class="screen q-screen" aria-labelledby="t"><div class="topbar"><button class="back" data-act="prev">' + BACK + 'Voltar</button><span class="stepno">Pergunta ' + (st.i + 1) + ' de ' + S.length + '</span></div>' +
-      '<div class="bar" role="progressbar" aria-valuemin="1" aria-valuemax="' + S.length + '" aria-valuenow="' + (st.i + 1) + '" aria-label="Progresso">' + bar + '</div>' +
-      '<p class="kicker">' + h(STEPS[s.step]) + '</p><h1 id="t" class="title">' + h(s.q) + (s.req === false ? ' <em class="opt-tag">(opcional)</em>' : '') + '</h1>' + (s.sub ? '<p class="sub">' + h(s.sub) + '</p>' : '') +
-      '<div class="field" id="field">' + fieldHTML(s) + '</div>' + (s.micro ? '<p class="micro">' + h(s.micro) + '</p>' : '') +
-      '<p class="err" id="err" role="alert"></p><div class="foot"><span class="saved" id="saved">' + CHECK + ' Salvo</span><button class="btn pri" data-act="next">' + (st.i === S.length - 1 ? 'Revisar respostas' : 'Continuar') + ' <kbd class="enter">Enter ↵</kbd></button></div></section>';
-    var f = $('#f, #cn'); if (f && window.matchMedia('(min-width:700px)').matches) f.focus();
-  }
-  function collect(s) {
-    var a = st.a, o = document.querySelector('[data-other]');
-    if (s.type === 'choice' && o && o.value.trim()) a[s.id] = o.value.trim();
-    if (s.type === 'multi' && s.other) { var b = (a[s.id] || []).filter(function (x) { return s.opts.indexOf(x) > -1; }), t = o ? o.value.trim() : ''; a[s.id] = t ? b.concat(t.split(',').map(function (x) { return x.trim(); }).filter(Boolean)) : b; }
-    if (s.type === 'textarea') a[s.id] = $('#f').value.trim();
-    if (s.type === 'contact') a[s.id] = { nome: $('#cn').value.trim(), email: $('#ce').value.trim(), ok: $('#ok').checked };
-  }
-  function validate(s) {
-    var v = st.a[s.id];
-    if (s.type === 'choice' && !v) return 'Escolha uma opção para continuar.';
-    if (s.type === 'multi' && !(v || []).length) return 'Escolha pelo menos uma opção.';
-    if (s.type === 'scale') { for (var k = 0; k < FEATS.length; k++) if (!(v || {})[FEATS[k][0]]) return 'Dê uma nota de 1 a 5 para "' + FEATS[k][1] + '".'; }
-    if (s.type === 'contact') { if (!v.nome || v.nome.length < 2) return 'Digite seu nome.'; if (!/^\S+@\S+\.\S+$/.test(v.email)) return 'Esse e-mail parece incompleto. Confira e tente de novo.'; if (!v.ok) return 'Para enviar, marque a autorização.'; }
-    return '';
-  }
-  function next() { var s = S[st.i]; collect(s); var e = validate(s); if (e) return err(e); save(); if (st.i === S.length - 1) { st.view = 'review'; return render('fwd'); } st.i++; save(); render('fwd'); }
-  function prev() { if (st.view === 'review') { st.view = 'q'; return render('back'); } try { collect(S[st.i]); } catch (e) {} if (st.i === 0) { st.view = 'intro'; return render('back'); } st.i--; save(); render('back'); }
-  function err(m) { var el = $('#err'); el.textContent = m; el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
-  function fmt(s, v) {
-    if (v == null || v === '' || (Array.isArray(v) && !v.length)) return '—';
-    if (s.type === 'multi') return v.join(', ');
-    if (s.type === 'scale') return FEATS.map(function (f) { return f[1] + ': ' + (v[f[0]] || '—'); }).join(' · ');
-    if (s.type === 'contact') return v.nome + ' · ' + v.email;
-    return String(v);
-  }
-  function renderReview() {
-    root.innerHTML = '<section class="screen review" aria-labelledby="t"><div class="topbar"><button class="back" data-act="prev">' + BACK + 'Voltar</button><span class="stepno">Revisão</span></div><h1 id="t" class="title">Confira suas respostas</h1><p class="sub">Toque em qualquer item para editar.</p>' +
-      S.map(function (s, k) { return '<button class="rv-item" data-edit="' + k + '"><span class="rv-q">' + h(s.q) + '</span><span class="rv-a">' + h(fmt(s, st.a[s.id])) + '</span><span class="rv-e">Editar</span></button>'; }).join('') +
-      '<input class="hp" id="site" tabindex="-1" autocomplete="off" aria-hidden="true"><p class="err" id="err" role="alert"></p><div class="foot"><span></span><button class="btn pri" data-act="submit">Enviar respostas</button></div></section>';
-  }
-  function payload() {
-    var a = st.a, n = a.notas || {}, c = a.contato || {};
-    return { area: a.area, atendimento: a.atendimento, volume: a.volume, tabela_precos: a.tabela_precos, canais: a.canais || [], desafios: a.desafios || [],
-      nota_divulgacao: n.nota_divulgacao, nota_agendamento: n.nota_agendamento, nota_pagamento: n.nota_pagamento, nota_aviso: n.nota_aviso,
-      usaria: a.usaria, modelo_cobranca: a.modelo_cobranca, nao_pode_faltar: a.nao_pode_faltar || null, beta: a.beta === 'Sim',
-      nome: c.nome, email: c.email, consent: !!c.ok, form_version: 1 };
-  }
-  function submit(btn) {
-    if ($('#site').value) return;
-    btn.disabled = true; btn.textContent = 'Enviando…';
-    fetch(SB, { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify(payload()) })
-      .then(function (r) { if (!r.ok) throw new Error(r.status); clearStore(); st.view = 'done'; render(); })
-      .catch(function () {
-        btn.disabled = false; btn.textContent = 'Tentar de novo';
-        var txt = 'Pesquisa FindDO\n\n' + S.map(function (s) { return s.q + '\n' + fmt(s, st.a[s.id]); }).join('\n\n');
-        $('#err').innerHTML = 'Não conseguimos enviar agora. Suas respostas continuam salvas. Tente de novo em instantes ou <a href="mailto:contato@finddo.com.br?subject=' + encodeURIComponent('Pesquisa FindDO') + '&body=' + encodeURIComponent(txt.slice(0, 1800)) + '">envie por e-mail</a>.';
-      });
-  }
-  function renderDone() {
-    var n = ((st.a.contato || {}).nome || '').split(' ')[0], url = location.origin + location.pathname;
-    root.innerHTML = '<section class="screen done" aria-labelledby="t"><div class="tick">' + CHECK + '</div><h1 id="t" class="title">Obrigado' + (n ? ', ' + h(n) : '') + '!</h1>' +
-      '<p class="sub">Suas respostas foram enviadas.' + (st.a.beta === 'Sim' ? ' Vamos chamar você para os testes beta por e-mail.' : '') + '</p>' +
-      '<p class="sub">Conhece outros profissionais autônomos? Indique a pesquisa:</p>' +
-      '<div class="share"><a class="btn pri" href="https://wa.me/?text=' + encodeURIComponent('Responde essa pesquisa rápida para profissionais autônomos (3 min): ' + url) + '" target="_blank" rel="noopener">Compartilhar no WhatsApp</a><button class="btn sec" data-act="copy">Copiar link</button></div><p class="micro" id="copied" aria-live="polite"></p></section>';
-  }
+
+  /* ---------- question ---------- */
   function render(dir) {
-    if (st.view === 'intro') renderIntro(); else if (st.view === 'review') renderReview(); else if (st.view === 'done') renderDone(); else renderQ();
-    var sc = $('.screen'); if (sc && dir) sc.classList.add(dir === 'back' ? 'in-back' : 'in-fwd'); window.scrollTo(0, 0);
-  }
-  document.addEventListener('click', function (e) {
-    var t = e.target.closest('button'); if (!t || !root.contains(t)) return;
-    var act = t.dataset.act;
-    if (act === 'start') { st.view = 'q'; st.i = 0; return render('fwd'); }
-    if (act === 'resume') { var d = load(); st.a = d.a || {}; st.i = d.i || 0; st.view = 'q'; return render('fwd'); }
-    if (act === 'restart') { clearStore(); st = { a: {}, i: 0, view: 'q' }; return render('fwd'); }
-    if (act === 'next') return next();
-    if (act === 'prev') return prev();
-    if (act === 'submit') return submit(t);
-    if (act === 'copy') { var u = location.origin + location.pathname; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { $('#copied').textContent = 'Link copiado: ' + u; }, function () { $('#copied').textContent = u; }); return; }
-    if (t.dataset.edit) { st.i = +t.dataset.edit; st.view = 'q'; return render('back'); }
-    var s = S[st.i];
-    if (t.dataset.scale) { var nv = st.a.notas || {}; nv[t.dataset.scale] = +t.dataset.n; st.a.notas = nv; t.parentNode.querySelectorAll('.dot').forEach(function (b) { b.classList.toggle('on', b === t); b.setAttribute('aria-checked', b === t); }); save(); return; }
-    if (t.dataset.opt != null) {
-      var o = t.dataset.opt;
-      if (s.type === 'choice') { st.a[s.id] = o; var oi = document.querySelector('[data-other]'); if (oi) oi.value = ''; t.parentNode.querySelectorAll('.opt').forEach(function (b) { b.classList.toggle('on', b === t); b.setAttribute('aria-pressed', b === t); }); save(); setTimeout(next, 280); return; }
-      var v = st.a[s.id] || [];
-      if (has(v, o)) v = v.filter(function (x) { return x !== o; });
-      else { if (s.max && v.filter(function (x) { return s.opts.indexOf(x) > -1; }).length >= s.max) return err('Escolha no máximo ' + s.max + '. Desmarque uma para trocar.'); v = v.concat(o); }
-      st.a[s.id] = v; t.classList.toggle('on'); t.setAttribute('aria-pressed', t.classList.contains('on')); $('#err').textContent = ''; save();
+    document.body.classList.remove('intro-on');
+    var q = cur(), Q = questions(), n = Q.indexOf(q);
+    prog.hidden = false;
+    var done = q.type === 'reveal' ? Q.indexOf(list()[st.i + 1]) : n;
+    fill.style.width = Math.max(4, Math.round(done / Q.length * 100)) + '%';
+    count.textContent = q.type === 'reveal' ? '' : (n + 1) + ' de ' + Q.length;
+    var ch = ''; for (var j = 0; j <= st.i; j++) if (list()[j].ch) ch = list()[j].ch;
+    var body;
+    if (q.type === 'reveal') {
+      body = '<div class="reveal"><div><p class="chap" style="color:var(--amber)">' + h(ch) + '</p><h2>' + q.t + '</h2></div><ul>' +
+        q.f.map(function (x) { return '<li>' + GOLD + '<span>' + h(x) + '</span></li>'; }).join('') +
+        '</ul><figure><img src="' + q.img + '" alt="Tela do app FindDO" width="390" height="844"></figure></div>';
+    } else {
+      body = '<p class="chap">' + h(ch) + '</p><h2 id="qt">' + q.t + '</h2>' + (q.s ? '<p class="sub">' + h(q.s) + '</p>' : '') + field(q);
     }
+    app.innerHTML = '<div class="wrap q ' + (dir < 0 ? 'back-anim' : 'screen') + '">' + body +
+      '<div class="foot"><button class="btn ghost" id="back" type="button">Voltar</button><span class="sp"></span><kbd>Enter ↵</kbd><button class="btn pri" id="next" type="button">Continuar</button></div></div>';
+    update();
+    window.scrollTo(0, 0);
+    var inp = app.querySelector('.big');
+    if (inp && matchMedia('(min-width:700px)').matches) inp.focus();
+  }
+  function field(q) {
+    var v = st.a[q.id];
+    if (q.type === 'text') return '<input class="inp big" id="txt" autocomplete="address-level2" aria-labelledby="qt" placeholder="' + h(q.ph) + '" value="' + h(v || '') + '">';
+    if (q.type === 'scale') {
+      var b = ''; for (var k = 0; k <= 10; k++) b += '<button class="opt' + (v === k ? ' on' : '') + '" data-v="' + k + '" type="button">' + k + '</button>';
+      return '<div class="scale" role="group" aria-labelledby="qt">' + b + '</div><div class="ends"><span>Nenhuma chance</span><span>Com certeza</span></div>';
+    }
+    var sel = q.type === 'multi' ? (v || []) : [v];
+    var html = '<div class="opts' + (q.cols ? ' c2' : '') + '" role="group" aria-labelledby="qt">' + q.o.map(function (o, i) {
+      return '<button class="opt' + (sel.indexOf(o) > -1 ? ' on' : '') + '" data-v="' + h(o) + '" type="button" aria-pressed="' + (sel.indexOf(o) > -1) + '"><span class="k">' + L[i] + '</span><span class="t">' + h(o) + '</span>' + CK + '</button>';
+    }).join('') + '</div>';
+    if (q.o.indexOf('Outro') > -1) html += '<input class="inp other" id="other" placeholder="Qual?" value="' + h(st.o[q.id] || '') + '"' + (sel.indexOf('Outro') > -1 ? '' : ' hidden') + '>';
+    if (q.max) html += '<p class="limit" id="limit"></p>';
+    return html;
+  }
+  function valid(q) {
+    var v = st.a[q.id];
+    if (q.type === 'reveal') return true;
+    if (q.type === 'text') return !!(v || '').trim();
+    if (q.type === 'scale') return typeof v === 'number';
+    if (q.type === 'single') return v != null && (v !== 'Outro' || !!(st.o[q.id] || '').trim());
+    return Array.isArray(v) && v.length > 0 && (v.indexOf('Outro') < 0 || !!(st.o[q.id] || '').trim());
+  }
+  function isLast() { return st.i === list().length - 1; }
+  function update() {
+    var q = cur(), nx = document.getElementById('next');
+    nx.disabled = !valid(q);
+    nx.innerHTML = isLast() ? 'Enviar respostas' : q.type === 'reveal' ? 'Continuar ' + ARROW : 'Continuar';
+    if (q.max) {
+      var n = (st.a[q.id] || []).length, lim = document.getElementById('limit');
+      lim.textContent = n ? n + ' de ' + q.max + ' escolhidas' : '';
+      app.querySelectorAll('.opt').forEach(function (b) { b.classList.toggle('off', n >= q.max && !b.classList.contains('on')); });
+    }
+  }
+  function next() {
+    if (!valid(cur())) return;
+    if (isLast()) return finish();
+    st.i++; render(1);
+  }
+  function back() { if (st.i > 0) { st.i--; render(-1); } else intro(); }
+
+  function pick(b) {
+    var q = cur(), v = b.getAttribute('data-v');
+    if (q.type === 'multi') {
+      var a = (st.a[q.id] || []).slice(), k = a.indexOf(v);
+      if (k > -1) a.splice(k, 1);
+      else {
+        if (v === NADA) a = []; else { var z = a.indexOf(NADA); if (z > -1) a.splice(z, 1); }
+        if (q.max && a.length >= q.max) return;
+        a.push(v);
+      }
+      st.a[q.id] = a;
+      app.querySelectorAll('.opt').forEach(function (x) { var on = a.indexOf(x.getAttribute('data-v')) > -1; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
+      var oi = document.getElementById('other');
+      if (oi) { oi.hidden = a.indexOf('Outro') < 0; if (!oi.hidden && v === 'Outro') oi.focus(); }
+      update(); return;
+    }
+    var val = q.type === 'scale' ? Number(v) : v;
+    st.a[q.id] = val;
+    app.querySelectorAll('.opt').forEach(function (x) { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
+    var o = document.getElementById('other');
+    if (o) { o.hidden = val !== 'Outro'; if (!o.hidden) { o.focus(); update(); return; } }
+    update();
+    if (!isLast()) setTimeout(next, 280);
+  }
+
+  /* ---------- finish ---------- */
+  function answers() {
+    var out = {};
+    questions().forEach(function (q) {
+      var v = st.a[q.id], o = (st.o[q.id] || '').trim().slice(0, 120);
+      if (Array.isArray(v)) v = v.map(function (x) { return x === 'Outro' && o ? 'Outro: ' + o : x; });
+      else if (v === 'Outro' && o) v = 'Outro: ' + o;
+      else if (typeof v === 'string') v = v.trim().slice(0, 120);
+      out[q.id] = v;
+    });
+    return out;
+  }
+  function post(table, data) {
+    return fetch(API + table, { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify(data) })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); });
+  }
+  function sendSurvey() {
+    var m = document.getElementById('smsg');
+    if (st.sent) return;
+    if (m) { m.className = 'msg'; m.textContent = 'Salvando suas respostas…'; }
+    post('survey_responses', { perfil: st.perfil, answers: answers(), rid: RID, ref: REF || null, origem: ORIGEM || null, form_version: 2 })
+      .then(function () { st.sent = true; track('pesquisa_enviada'); if (m) m.textContent = ''; })
+      .catch(function () { if (m) { m.className = 'msg bad'; m.innerHTML = 'Não conseguimos salvar. <button class="btn sec" id="retry" type="button" style="min-height:40px;padding:6px 14px;margin-left:6px">Tentar de novo</button>'; } });
+  }
+  function finish() {
+    var pro = st.perfil === 'pro';
+    prog.hidden = false; fill.style.width = '100%'; count.textContent = 'Pronto';
+    app.innerHTML = '<div class="wrap end screen">' +
+      '<div class="pin"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#0D4F68" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>' +
+      '<h2>Obrigado! Você acabou de ajudar a construir <em>a FindDO.</em></h2>' +
+      '<p class="lead">' + (pro ? 'O app que leva clientes até você, com preço tabelado, agenda organizada e pagamento garantido.' : 'O app para contratar serviços com preço claro, profissionais avaliados e pagamento protegido.') + '</p>' +
+      '<span class="launch">Lançamento em janeiro de 2027</span>' +
+      '<p class="msg" id="smsg"></p>' +
+      '<div class="card" id="wlbox"><form id="wl" novalidate>' +
+        '<h3>Quer entrar antes de todo mundo?</h3><p class="s">Deixe seu contato e avisamos você primeiro. É opcional.</p>' +
+        '<input class="inp" name="nome" autocomplete="name" placeholder="Seu nome" maxlength="120">' +
+        '<input class="inp" name="contato" autocomplete="tel" inputmode="email" placeholder="WhatsApp com DDD ou e-mail" maxlength="160">' +
+        '<input class="hp" name="site" tabindex="-1" autocomplete="off" aria-hidden="true">' +
+        '<label class="cb"><input type="checkbox" name="beta"><span>' + (pro ? 'Quero ser <b>Beta Tester</b> e usar o app antes, com ajuda para montar meu perfil.' : 'Quero testar a versão beta antes do lançamento.') + '</span></label>' +
+        '<label class="cb"><input type="checkbox" name="ok"><span>Aceito receber contato da FindDO sobre o lançamento, conforme a <a href="/privacidade/" target="_blank" rel="noopener">Política de Privacidade</a>.</span></label>' +
+        '<button class="btn pri" id="wlgo" type="submit" disabled>Entrar na lista de espera</button><p class="msg" id="wlmsg"></p>' +
+      '</form></div>' +
+      '<div class="card"><h3>Conhece alguém que vive essa rotina?</h3><p class="s">Mande a pesquisa para ' + (pro ? 'colegas de profissão.' : 'amigos e família.') + ' Cada resposta ajuda.</p>' +
+        '<div class="share"><a class="btn wa" id="wa" target="_blank" rel="noopener">WhatsApp</a><button class="btn sec" id="copy" type="button">Copiar link</button></div><p class="msg" id="cpmsg"></p></div>' +
+      '<a class="home" href="/">Conhecer o site da FindDO</a></div>';
+    document.getElementById('wa').href = 'https://wa.me/?text=' + encodeURIComponent(inviteText());
+    window.scrollTo(0, 0);
+    sendSurvey();
+  }
+  function inviteUrl() { return URL_PESQUISA + '?ref=' + RID; }
+  function inviteText() { return 'Respondi uma pesquisa rápida da FindDO, um app novo para contratar e prestar serviços. São 2 minutos: ' + inviteUrl(); }
+  function isMail(c) { return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c); }
+  function wlValid(f) { var c = f.contato.value.trim(); return f.nome.value.trim().length >= 2 && (isMail(c) || c.replace(/\D/g, '').length >= 10) && f.ok.checked; }
+  function wlSubmit(e) {
+    e.preventDefault();
+    var f = e.target, m = document.getElementById('wlmsg');
+    if (!wlValid(f) || f.site.value) return;
+    var btn = document.getElementById('wlgo'); btn.disabled = true; m.className = 'msg'; m.textContent = 'Enviando…';
+    var nome = f.nome.value.trim(), contato = f.contato.value.trim();
+    post('waitlist', { papel: st.perfil === 'pro' ? 'profissional' : 'cliente', nome: nome, contato: contato, cidade: (st.a.cidade || '').trim().slice(0, 80) || null, servico: (st.perfil === 'pro' ? String(answers().area || '') : (st.a.servicos || []).join(', ')).slice(0, 160) || null, consent: true, origem: f.beta.checked ? 'pesquisa-beta' : 'pesquisa' })
+      .then(function () {
+        track('lista_espera_pesquisa');
+        document.getElementById('wlbox').innerHTML = '<div class="ok"><div class="tick">' + CK.replace('class="ck" ', '') + '</div><h3>Você está na lista, ' + h(nome.split(' ')[0]) + '!</h3><p class="s" style="margin-bottom:0">Vamos avisar você em ' + h(contato) + ' antes do lançamento.</p></div>';
+      })
+      .catch(function () { btn.disabled = false; m.className = 'msg bad'; m.innerHTML = 'Não conseguimos enviar agora. Tente de novo ou escreva para <a href="mailto:contato@finddo.com.br">contato@finddo.com.br</a>.'; });
+  }
+  function copy() {
+    var m = document.getElementById('cpmsg');
+    var done = function () { m.textContent = 'Link copiado.'; };
+    if (navigator.clipboard) navigator.clipboard.writeText(inviteUrl()).then(done, function () { m.textContent = inviteUrl(); });
+    else m.textContent = inviteUrl();
+  }
+
+  /* ---------- events ---------- */
+  document.addEventListener('click', function (e) {
+    var p = e.target.closest('[data-perfil]');
+    if (p) { var nv = p.getAttribute('data-perfil'); if (st.perfil !== nv) { st.a = {}; st.o = {}; } st.perfil = nv; st.i = 0; track('pesquisa_inicio_' + nv); render(1); return; }
+    if (e.target.closest('#next')) return next();
+    if (e.target.closest('#back')) return back();
+    if (e.target.closest('#retry')) return sendSurvey();
+    if (e.target.closest('#copy')) return copy();
+    var b = e.target.closest('.q .opt[data-v]');
+    if (b) pick(b);
   });
-  document.addEventListener('input', function (e) {
-    var t = e.target;
-    if (t.id === 'flt') { var n = t.value.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); document.querySelectorAll('#field .opt').forEach(function (b) { b.hidden = n && b.dataset.opt.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').indexOf(n) < 0; }); }
-    if (t.id === 'f') { var c = $('#cnt'); if (c) c.textContent = t.value.length; }
-    if (t.dataset.other != null && S[st.i].type === 'choice' && t.value) document.querySelectorAll('#field .opt.on').forEach(function (b) { b.classList.remove('on'); });
+  app.addEventListener('input', function (e) {
+    var t = e.target, f = t.form;
+    if (f && f.id === 'wl') { document.getElementById('wlgo').disabled = !wlValid(f); return; }
+    if (t.id === 'txt') st.a[cur().id] = t.value;
+    if (t.id === 'other') st.o[cur().id] = t.value;
+    if (st.perfil && document.getElementById('next')) update();
   });
+  app.addEventListener('change', function (e) { var f = e.target.form; if (f && f.id === 'wl') document.getElementById('wlgo').disabled = !wlValid(f); });
+  app.addEventListener('submit', function (e) { if (e.target.id === 'wl') wlSubmit(e); });
   document.addEventListener('keydown', function (e) {
-    var tag = (e.target.tagName || '').toLowerCase();
-    if (st.view === 'intro' && e.key === 'Enter') { var b = $('[data-act=start],[data-act=resume]'); if (b) b.click(); return; }
-    if (st.view !== 'q' && st.view !== 'review') return;
-    if (e.key === 'Enter' && !e.shiftKey && tag !== 'textarea' && tag !== 'button' && tag !== 'a') { e.preventDefault(); if (st.view === 'review') submit($('[data-act=submit]')); else next(); return; }
-    if (st.view === 'q' && tag !== 'input' && tag !== 'textarea' && /^[1-9]$/.test(e.key)) { var bt = document.querySelectorAll('#field .opts > .opt')[+e.key - 1]; if (bt) bt.click(); }
+    if (!document.getElementById('next')) return;
+    var t = e.target;
+    if (e.key === 'Enter') { if (t.tagName === 'BUTTON' && t.id !== 'next') return; e.preventDefault(); next(); return; }
+    if (t.matches('input,textarea') || e.metaKey || e.ctrlKey || e.altKey) return;
+    var q = cur(); if (q.type !== 'single' && q.type !== 'multi') return;
+    var i = L.indexOf(e.key.toUpperCase()), bs = app.querySelectorAll('.opts .opt');
+    if (i > -1 && bs[i]) pick(bs[i]);
   });
-  render();
+
+  intro();
 })();

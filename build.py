@@ -109,12 +109,12 @@ for f in ['privacidade/index.html', 'termos/index.html', 'excluir-conta/index.ht
     open(f, 'w').write(s)
 
 # ---------- about ----------
-vals = [('tag', 'Transparência', 'Você vê o preço antes de contratar. Se algo mudar, o novo valor só vale com o seu aceite.'),
-        ('shield', 'Confiança', 'Todo profissional passa por verificação de documentos antes do primeiro serviço.'),
-        ('lock', 'Segurança', 'O pagamento fica guardado e só é liberado quando o serviço termina.'),
-        ('user', 'Respeito ao profissional', 'Sem mensalidade e sem pagar para ver pedido. O profissional define o próprio preço.'),
-        ('doc', 'Privacidade', 'Tratamos seus dados conforme a LGPD e só usamos o necessário para o serviço acontecer.')]
-vals_html = ''.join(f'<li>{ic(i)}<b>{t}</b><span>{d}</span></li>' for i, t, d in vals)
+vals = [('01', 'Resultados que transformam', 'Trabalhamos com foco, compromisso e responsabilidade para transformar ideias em soluções. Medimos nosso sucesso pelo valor que geramos para clientes, profissionais e para o negócio.'),
+        ('02', 'Simplicidade e inovação', 'Usamos tecnologia para tirar a complexidade do caminho e entregar soluções práticas, fáceis e que façam diferença na vida de clientes e profissionais.'),
+        ('03', 'Pessoas e crescimento conjunto', 'Valorizamos quem faz acontecer. O crescimento da FindDO deve gerar oportunidades para todos: construímos parcerias, reconhecemos talentos e evoluímos juntos.'),
+        ('04', 'Integridade e segurança', 'Agimos com ética e transparência. Protegemos pessoas, informações e transações e não toleramos fraudes ou práticas que comprometam a confiança no nosso ambiente.')]
+vals_html = ''.join(f'<li><span class="vn">{i}</span><b>{t}</b><span>{d}</span></li>' for i, t, d in vals)
+ident_html = '<div class="ident"><div class="idc"><p class="kicker">Missão</p><p>Dar a todo profissional a chance de viver do que faz bem, e a todo cliente a certeza de encontrar quem faz.</p></div><div class="idc"><p class="kicker">Visão</p><p>Ser a principal plataforma de contratação de serviços, reconhecida por transformar a experiência de clientes e impulsionar o crescimento de profissionais em todo o Brasil.</p></div><div class="idc dark"><p class="kicker">Ambição</p><p>Transformar a FindDO na principal infraestrutura digital do mercado de serviços no Brasil, criando oportunidades para milhões de profissionais e tornando a contratação de serviços simples, acessível e confiável para todos.</p></div></div>'
 about_ld = {'@context': 'https://schema.org', '@graph': [ORG, {'@type': 'AboutPage', 'url': SITE + '/sobre/', 'name': 'Sobre a FindDO', 'about': {'@id': SITE + '/#org'}}, crumbs([('Início', '/'), ('Sobre nós', '/sobre/')])]}
 os.makedirs('sobre', exist_ok=True)
 open('sobre/index.html', 'w').write(head('Sobre nós | FindDO', 'A FindDO conecta clientes, profissionais e empresas a serviços de todo tipo, com preço claro, profissionais verificados e pagamento protegido.', '/sobre/', about_ld) + f'''{NAV}<main>
@@ -128,7 +128,7 @@ open('sobre/index.html', 'w').write(head('Sobre nós | FindDO', 'A FindDO conect
 <h2>O que fazemos</h2>
 <p>A FindDO é um app que conecta quem precisa de um serviço a profissionais verificados. São mais de 70 tipos de serviço, de eletricista e manicure a contador, fotógrafo e engenheiro. O cliente descreve o que precisa, vê o preço e contrata. O profissional recebe pedidos já descritos e tem o pagamento garantido. Empresas encontram prestadores para manutenção, limpeza, tecnologia e consultoria no mesmo lugar.</p>
 </div></section>
-<section class="alt"><div class="wrap"><h2 class="h2s" style="text-align:center">No que acreditamos</h2><ul class="vals">{vals_html}</ul></div></section>
+<section class="alt"><div class="wrap"><p class="kicker" style="text-align:center">Nossa identidade</p><h2 class="h2s" style="text-align:center">Por que fazemos o que fazemos</h2>{ident_html}<h3 class="vh">Nossos valores</h3><ul class="vals v4">{vals_html}</ul></div></section>
 <section><div class="wrap narrow prose">
 <h2>Onde estamos</h2>
 <p>Começamos pelo Sudeste, com lançamento previsto para janeiro de 2027 no Espírito Santo, em Minas Gerais, no Rio de Janeiro e em São Paulo. Depois, queremos chegar ao Brasil inteiro.</p>
