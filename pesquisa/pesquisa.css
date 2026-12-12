@@ -1,0 +1,11 @@
+.title{font-size:clamp(22px,4.4vw,30px);line-height:1.25;margin:4px 0 10px}
+.opt-tag{font-style:normal;font-weight:400;color:var(--muted);font-size:.6em}
+.intro h1{font-size:clamp(28px,5.6vw,40px)}
+.scale-row{border-bottom:1px solid var(--line);padding:14px 0}
+.scale-name{margin:0 0 10px;font-weight:600}.scale-name small{display:block;font-weight:400;color:var(--muted);font-size:14px}
+.scale{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.dot{min-height:48px;border:1px solid var(--line);border-radius:12px;background:#fff;font:600 17px Inter,system-ui,sans-serif;color:var(--ink);cursor:pointer}
+.dot:hover{border-color:#b9c6cf}.dot.on{background:var(--peacock);border-color:var(--peacock);color:#fff}
+.dot:focus-visible{outline:2px solid var(--peacock);outline-offset:2px}
+.scale-legend{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-top:10px}
+.share{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:8px}
