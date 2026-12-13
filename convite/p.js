@@ -191,7 +191,7 @@
     var pro = st.perfil === 'pro';
     prog.hidden = false; fill.style.width = '100%'; count.textContent = 'Pronto';
     app.innerHTML = '<div class="wrap end screen">' +
-      '<p class="eyebrow">Obrigado! Agora, a revelação:</p><div class="logo"><img src="/icon.png" alt="" width="60" height="60"><span>Find<b>DO</b></span></div><p class="slogan">Encontre. Contrate. Resolva.</p>' +
+      '<p class="eyebrow">Resposta recebida</p><h2>Obrigado! Você acabou de ajudar a construir <em>o que vem aí.</em></h2>' +
       '<p class="lead">' + (pro ? 'O app que leva clientes até você, com preço tabelado, agenda organizada e pagamento garantido.' : 'O app para contratar serviços com preço claro, profissionais avaliados e pagamento protegido.') + '</p>' +
       '<span class="launch">Lançamento em janeiro de 2027</span>' +
       '<p class="msg" id="smsg"></p>' +
@@ -201,12 +201,12 @@
         '<input class="inp" name="contato" autocomplete="tel" inputmode="email" placeholder="WhatsApp com DDD ou e-mail" maxlength="160">' +
         '<input class="hp" name="site" tabindex="-1" autocomplete="off" aria-hidden="true">' +
         '<label class="cb"><input type="checkbox" name="beta"><span>' + (pro ? 'Quero ser <b>Beta Tester</b> e usar o app antes, com ajuda para montar meu perfil.' : 'Quero testar a versão beta antes do lançamento.') + '</span></label>' +
-        '<label class="cb"><input type="checkbox" name="ok"><span>Aceito receber contato da FindDO sobre o lançamento, conforme a <a href="https://finddo.com.br/privacidade/" target="_blank" rel="noopener">Política de Privacidade</a>.</span></label>' +
+        '<label class="cb"><input type="checkbox" name="ok"><span>Aceito receber contato sobre o lançamento, conforme a <a href="https://finddo.com.br/privacidade/" target="_blank" rel="noopener">Política de Privacidade</a>.</span></label>' +
         '<button class="btn pri" id="wlgo" type="submit" disabled>Entrar na lista de espera</button><p class="msg" id="wlmsg"></p>' +
       '</form></div>' +
       '<div class="card"><h3>Conhece alguém que vive essa rotina?</h3><p class="s">Mande a pesquisa para ' + (pro ? 'colegas de profissão.' : 'amigos e família.') + ' Cada resposta ajuda.</p>' +
         '<div class="share"><a class="btn wa" id="wa" target="_blank" rel="noopener">WhatsApp</a><button class="btn sec" id="copy" type="button">Copiar link</button></div><p class="msg" id="cpmsg"></p></div>' +
-      '<a class="home" href="https://finddo.com.br/" target="_blank" rel="noopener">Conhecer o site da FindDO</a></div>';
+      '</div>';
     document.getElementById('wa').href = 'https://wa.me/?text=' + encodeURIComponent(inviteText());
     window.scrollTo(0, 0);
     sendSurvey();
