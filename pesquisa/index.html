@@ -5,10 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Convite · Pesquisa de acesso antecipado</title>
 <meta name="description" content="Contratar e prestar serviços está prestes a ficar muito mais simples. Responda em 3 minutos e conheça antes de todo mundo.">
-
-<!-- Prévia no WhatsApp, Instagram, Facebook, LinkedIn e iMessage -->
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="FindDO">
 <meta property="og:title" content="Você recebeu um convite exclusivo">
 <meta property="og:description" content="Contratar e prestar serviços está prestes a ficar muito mais simples. Responda em 3 minutos e conheça antes de todo mundo.">
 <meta property="og:url" content="https://finddo.com.br/pesquisa/">
@@ -21,34 +18,459 @@
 <meta property="og:locale" content="pt_BR">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#041419">
-
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-html,body{margin:0;height:100%;background:#041419}
-iframe{position:fixed;inset:0;width:100%;height:100%;border:0;display:block}
-p{position:fixed;inset:auto 0 40%;margin:0;text-align:center;color:rgba(245,240,230,.6);font:15px system-ui,sans-serif}
-a{color:#FFC928}
+:root{color-scheme:dark;--bg:#041419;--deep:#0D4F68;--gold:#FFC928;--ink:#F5F0E6;--mute:rgba(245,240,230,.64);--line:rgba(255,201,40,.22);--card:rgba(255,255,255,.035);--serif:"Cormorant Garamond",Georgia,serif;--sans:Manrope,system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color:var(--ink);font:16px/1.55 var(--sans);overflow-x:clip;background:radial-gradient(120% 80% at 85% -10%,rgba(13,79,104,.95),transparent 60%),radial-gradient(70% 50% at 0% 110%,rgba(255,201,40,.10),transparent 60%),var(--bg);background-attachment:fixed}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+@keyframes up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes glow{0%,100%{opacity:.55;transform:scale(1)}50%{opacity:.9;transform:scale(1.08)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<p id="msg">Carregando o convite…</p>
-<script>
-// Cole aqui o link do App da Web (o que termina em /exec)
-const FORM_URL = 'https://script.google.com/macros/s/AKfycby9SQr7bF96NWAAdYLGhHqV4eWUI2Uj2pCIpC9AMopj_tPXU3w-CYK9PoQpRpR882BjsQ/exec';
 
-// Repassa ?origem=… e ?ref=… para o formulário, para o rastreio continuar funcionando
-const src = FORM_URL + location.search;
-const f = document.createElement('iframe');
-f.src = src;
-f.title = 'Pesquisa de acesso antecipado';
-f.allow = 'clipboard-write; web-share';
-f.onload = () => { document.getElementById('msg').hidden = true; };
-document.body.appendChild(f);
-setTimeout(() => {
-  const m = document.getElementById('msg');
-  if (m.hidden) return;
-  const a = document.createElement('a'); a.href = src; a.textContent = 'Abra a pesquisa aqui';
-  m.textContent = 'Demorando? '; m.append(a, '.');
-}, 8000);
+<style>
+.app{min-height:100%;display:flex;flex-direction:column;max-width:760px;margin:0 auto;padding:0 20px}
+.top{display:flex;align-items:center;gap:16px;padding:22px 0 10px}
+.mark{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mute);letter-spacing:.02em;white-space:nowrap}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--gold);box-shadow:0 0 14px var(--gold);animation:glow 3s ease-in-out infinite}
+.bar{flex:1;height:2px;background:rgba(255,255,255,.08);border-radius:2px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#c99a10,var(--gold));transition:width .6s cubic-bezier(.2,.8,.2,1)}
+main{flex:1;display:flex;flex-direction:column;justify-content:center;padding:28px 0 32px}
+.in{animation:up .55s cubic-bezier(.2,.8,.2,1) both}
+.d1{animation-delay:.08s}.d2{animation-delay:.16s}.d3{animation-delay:.26s}.d4{animation-delay:.4s}.d5{animation-delay:.6s}.d6{animation-delay:.85s}
+.eyebrow{font-size:13px;color:var(--gold);margin:0 0 18px;display:flex;align-items:center;gap:10px}
+.eyebrow::before{content:"";width:28px;height:1px;background:var(--gold)}
+h1,h2{font-family:var(--serif);font-weight:500;line-height:1.08;margin:0;letter-spacing:-.005em}
+h1{font-size:clamp(38px,7vw,60px)}
+h2{font-size:clamp(28px,5.2vw,44px)}
+h2.long{font-size:clamp(24px,4.4vw,36px)}
+h1 em,h2 em{font-style:italic;color:var(--gold)}
+.lead{color:var(--mute);font-size:17px;max-width:58ch;margin:20px 0 0}
+.sub{color:var(--mute);margin:12px 0 0;font-size:15px}
+.fine{color:var(--mute);font-size:13px;margin-top:18px}
+</style>
+<div class="app">
+  <header class="top">
+    <div class="mark"><span class="dot"></span><span id="chap">Acesso antecipado</span></div>
+    <div class="bar"><i id="fill"></i></div>
+  </header>
+
+<style>
+.cta{appearance:none;border:0;border-radius:999px;background:var(--gold);color:#1b1503;font-weight:700;padding:15px 30px;min-height:50px;box-shadow:0 10px 34px rgba(255,201,40,.22);transition:transform .2s,box-shadow .2s,opacity .2s}
+.cta:hover{transform:translateY(-1px);box-shadow:0 14px 40px rgba(255,201,40,.32)}
+.cta:disabled{opacity:.28;box-shadow:none;cursor:default;transform:none}
+.ghost{appearance:none;background:none;border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:13px 22px;min-height:48px;color:var(--mute)}
+.ghost:hover{color:var(--ink);border-color:rgba(255,255,255,.3)}
+.teaser{display:flex;gap:10px;flex-wrap:wrap;margin-top:30px}
+.teaser span{border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:13px;color:var(--mute)}
+.startrow{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:36px}
+</style>
+  <main id="stage">
+    <section class="intro">
+      <p class="eyebrow in">Convite · pesquisa de acesso antecipado</p>
+      <h1 class="in d1">Contratar e prestar serviços está prestes a ficar <em>muito mais simples.</em></h1>
+      <p class="lead in d2">Estamos construindo algo novo para quem precisa de um serviço e para quem vive de fazer bem feito. Antes de revelar o que é, queremos ouvir você.</p>
+      <div class="teaser in d3"><span>Cerca de 3 minutos</span><span>Respostas anônimas</span><span>Lançamento em jan/2027</span></div>
+      <div class="startrow in d4"><button class="cta" id="start">Começar</button><span class="fine" style="margin:0">Contato só no fim, se você quiser.</span></div>
+    </section>
+  </main>
+
+<style>
+.opts{display:grid;gap:10px;margin-top:28px}
+.opts.c2{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.opt{appearance:none;display:flex;align-items:center;gap:14px;text-align:left;width:100%;background:var(--card);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:14px 16px;min-height:54px;transition:border-color .2s,background .2s,transform .15s}
+.opt:hover{border-color:var(--line);background:rgba(255,255,255,.06)}
+.opt:active{transform:scale(.99)}
+.opt .k{flex:none;width:26px;height:26px;border-radius:7px;border:1px solid rgba(255,255,255,.18);display:grid;place-items:center;font-size:12px;color:var(--mute);transition:all .2s}
+.opt b{font-weight:600;display:block}
+.opt small{display:block;color:var(--mute);font-size:14px;margin-top:2px}
+.opt.on{border-color:var(--gold);background:rgba(255,201,40,.10)}
+.opt.on .k{background:var(--gold);border-color:var(--gold);color:#1b1503;font-weight:700}
+.opt.off{opacity:.38}
+.scale{display:flex;gap:8px;margin-top:30px;flex-wrap:wrap}
+.scale .opt{flex:1 1 0;justify-content:center;padding:0;min-width:42px;min-height:58px;font-size:18px;font-weight:600}
+.scale.n11 .opt{min-width:44px;flex-basis:44px;min-height:52px;font-size:16px}
+.ends{display:flex;justify-content:space-between;color:var(--mute);font-size:13px;margin-top:10px}
+.grid{margin-top:26px;display:grid;gap:14px}
+.row{border-top:1px solid rgba(255,255,255,.08);padding-top:14px}
+.row p{margin:0 0 10px;font-weight:500}
+.seg{display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(72px,1fr))}
+.seg .opt{justify-content:center;text-align:center;min-height:46px;padding:6px 8px;font-size:13.5px;line-height:1.2}
+.field{width:100%;margin-top:28px;background:transparent;border:0;border-bottom:1px solid var(--line);color:var(--ink);font:500 clamp(20px,3.6vw,26px)/1.4 var(--sans);padding:10px 2px;outline:none;transition:border-color .2s}
+.field:focus{border-bottom-color:var(--gold)}
+.field::placeholder{color:rgba(245,240,230,.3)}
+textarea.field{resize:vertical;min-height:130px;font-size:18px;border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--card)}
+.other{margin-top:12px;font-size:17px}
+.counter{color:var(--gold);font-size:13px;margin-top:12px;min-height:20px}
+.contact .field{margin-top:18px;font-size:19px}
+.check{display:flex;gap:12px;align-items:flex-start;margin-top:22px;color:var(--mute);cursor:pointer}
+.check input{width:22px;height:22px;accent-color:#FFC928;flex:none;margin-top:1px}
+.feat{list-style:none;padding:0;margin:28px 0 0;display:grid;gap:16px}
+.feat li{display:flex;gap:14px;align-items:flex-start;font-size:17px}
+.feat svg{flex:none;margin-top:3px}
+.secret{margin-top:28px;display:inline-flex;gap:10px;align-items:center;border:1px dashed var(--line);border-radius:999px;padding:8px 16px;font-size:13px;color:var(--gold)}
+</style>
+
+<style>
+.nav{position:sticky;bottom:0;display:flex;align-items:center;gap:14px;padding:16px 0 calc(18px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 35%)}
+.nav[hidden]{display:none}
+.nav .hint{flex:1;text-align:center;color:var(--mute);font-size:13px}
+@media(max-width:600px){.nav .hint{visibility:hidden}.opt .k{display:none}}
+</style>
+  <footer class="nav" id="nav" hidden>
+    <button class="ghost" id="back" aria-label="Voltar">Voltar</button>
+    <span class="hint">Pressione Enter ↵</span>
+    <button class="cta" id="go">Continuar</button>
+  </footer>
+</div>
+
+<style>
+.end{text-align:center;display:flex;flex-direction:column;align-items:center}
+.end h2{max-width:18ch}
+.logo{display:flex;align-items:center;gap:14px;margin:36px 0 6px}
+.logo svg{filter:drop-shadow(0 8px 30px rgba(255,201,40,.35))}
+.logo span{font:700 clamp(44px,9vw,64px)/1 var(--sans);letter-spacing:-.02em}
+.logo span i{font-style:normal;color:var(--gold)}
+.slogan{font-family:var(--serif);font-style:italic;font-size:clamp(22px,4vw,28px);color:var(--mute);margin:8px 0 0}
+.launch{margin:26px 0 0;border:1px solid var(--line);border-radius:18px;padding:18px 24px;background:rgba(255,201,40,.06);max-width:520px}
+.launch strong{color:var(--gold);display:block;font-size:13px;letter-spacing:.02em;margin-bottom:4px}
+.end .cta{display:inline-block;text-decoration:none;margin-top:28px;font-size:17px;padding:17px 34px}
+.share{margin-top:16px;color:var(--mute);text-decoration:none;border-bottom:1px solid rgba(255,255,255,.2);font-size:14px}
+.status{color:var(--mute);font-size:13px;margin-top:14px;min-height:20px}
+.card{width:100%;max-width:540px;text-align:left;margin-top:30px;border:1px solid var(--line);border-radius:22px;padding:26px 22px;background:rgba(255,255,255,.035);box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.ct{font:500 28px/1.15 var(--serif);margin:0}
+.card .sub{margin-top:8px}
+.lbl{font-size:13px;color:var(--mute);margin:20px 0 8px}
+.card .field{font-size:18px;margin-top:14px}
+.card .check{font-size:14px;margin-top:16px}
+.card .check a{color:var(--gold)}
+.card .cta{width:100%;margin-top:22px;font-size:16px}
+.linkbtn{background:none;border:0;padding:0;color:var(--mute);text-decoration:underline;min-height:40px;font-size:14px}
+#wl .linkbtn{display:block;margin:6px auto 0}
+.invbtns{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.invbtns .cta{width:auto;margin:0;flex:1 1 100%}
+.invbtns .ghost{flex:1 1 0;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;color:var(--ink);white-space:nowrap}
+.invbtns .wa{border-color:var(--line)}
+.lnk{width:100%;margin-top:14px;background:transparent;border:1px dashed rgba(255,255,255,.16);border-radius:10px;color:var(--mute);font:13px var(--sans);padding:10px 12px}
+.okbox{text-align:center}.okbox .ct{margin-top:12px}
+.badge{display:inline-block;background:#5a1f05;color:#fff;font-size:13px;font-weight:600;border-radius:999px;padding:7px 14px;margin-bottom:14px}
+.ct em{font-style:italic;color:var(--gold)}
+.perks{list-style:none;padding:0;margin:18px 0 6px;display:grid;gap:12px}.perks li{display:flex;gap:12px;align-items:flex-start;font-size:15.5px}.perks svg{flex:none}
+</style>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const API='https://ojxmkynwvaendusfwvbw.supabase.co/rest/v1/',KEY='sb_publishable_jk5vFTiGSpD97bvya1pdyA_eIjNrRqR',BASE='https://finddo.com.br/pesquisa/';
+const post=(t,d)=>fetch(API+t,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(d)}).then(r=>{if(!r.ok)throw new Error(r.status)});
+const AGREE=['Discordo','Neutro','Concordo','Concordo muito'];
+const VAL=['Essencial','Útil','Indiferente'];
+const SERV=['Faxina ou diarista','Montagem de móveis','Pintura','Elétrica, hidráulica e reparos','Reformas','Jardinagem','Beleza em domicílio','Aulas particulares','Serviços para pets','Assistência técnica','Automotivo'];
+
+const Q0={id:'perfil',k:'Perfil',type:'single',ch:'Para começar',t:'Hoje, você está mais para…',s:'Se você faz os dois, escolha o lado que mais pesa no seu dia a dia.',o:[{v:'pro',l:'Quem presta serviços',d:'Sou o profissional ou tenho um negócio de serviços.'},{v:'cli',l:'Quem contrata serviços',d:'Preciso de diarista, pintor, montador, manicure, técnico…'}]};
+
+const PRO=[
+{id:'p1',ch:'Seu trabalho',k:'Área',type:'single',cols:2,t:'Qual é a sua principal área de atuação?',o:['Limpeza residencial / diarista','Montagem de móveis','Pintura','Elétrica, hidráulica e reparos','Reformas e construção','Jardinagem','Beleza e estética','Saúde e bem-estar','Aulas e educação','Pets','Tecnologia e assistência técnica','Automotivo','Eventos','Consultoria e serviços profissionais','Outro']},
+{id:'p2',k:'Cidade',type:'text',t:'Em qual cidade você atende?',ph:'Ex.: Vitória – ES'},
+{id:'p3',k:'Formalização',type:'single',t:'Como você trabalha hoje?',o:['Autônomo, sem CNPJ','MEI','Empresa com funcionários ou ajudantes']},
+{id:'p7',k:'Valor médio do serviço',type:'single',t:'Qual o valor médio de um serviço seu?',o:['Até R$ 100','R$ 100 a 200','R$ 200 a 500','R$ 500 a 1.000','Mais de R$ 1.000']},
+{id:'p8',ch:'Sua rotina',k:'Como consegue clientes',type:'multi',t:'Como você consegue clientes hoje?',s:'Marque todas que se aplicam.',o:['Indicação boca a boca','WhatsApp (status, grupos)','Instagram ou Facebook','Google (perfil da empresa)','Apps e sites de serviços','OLX ou classificados','Parcerias com lojas ou condomínios','Panfletos e placas','Outro']},
+{id:'p11',k:'Maiores dificuldades',type:'multi',max:3,t:'Quais são as suas maiores dificuldades hoje?',s:'Escolha até 3.',o:['Dias com agenda vazia ou poucos clientes','Muito tempo respondendo orçamentos no WhatsApp','Cliente pede orçamento e some','Faltas e cancelamentos de última hora','Atraso ou calote no pagamento','Cliente que pechincha o preço','Organizar agenda e deslocamentos','Pagar por contatos ou anúncios que não viram serviço','Divulgar meu trabalho e ganhar reputação','Controlar quanto ganho e gasto']},
+{id:'p13',k:'Agenda livre',type:'single',t:'Quanto da sua agenda costuma ficar livre — e você gostaria de preencher?',o:['Quase nada, estou lotado','Alguns horários','Cerca de metade','Mais da metade']},
+{id:'px',ch:'O que vem aí',type:'statement',t:'Agora imagine uma ferramenta que reúne <em>tudo num só lugar.</em>',f:['Você divulga seus serviços num perfil profissional, com fotos, avaliações e preços já definidos: fixo, por metro, por unidade ou com adicionais.','O cliente escolhe você pelo perfil e pelas avaliações e marca direto na sua agenda.','Você só atende pedido já pago. O dinheiro é garantido e cai depois do serviço.','Sem orçamento um a um: com os preços tabelados, o cliente contrata direto e você ganha tempo.']},
+{id:'p15b',k:'Usaria app com divulgação, agenda e pagamento',type:'single',t:'Você estaria disposto a usar um aplicativo para <em>divulgar seus serviços, receber agendamentos e pagamentos</em>, tudo num só lugar?',o:['Sim, com certeza','Provavelmente sim','Talvez','Provavelmente não','Não']},
+{id:'p18b',k:'Disposto a tabelar serviços',type:'single',t:'Nossa proposta é que todos os serviços tenham <em>preço tabelado</em> no app, para o cliente contratar sem pedir orçamento. Você estaria disposto a tabelar os seus, com a ajuda da ferramenta?',s:'Você não perderia mais tempo com orçamentos personalizados, e quem vê o preço contrata mais rápido.',o:['Sim, tabelaria todos ou quase todos','Tabelaria a maioria e deixaria orçamento só para casos especiais','Só se a ferramenta fizesse a maior parte do trabalho comigo','Não, prefiro fazer orçamento personalizado']},
+{id:'p18c',k:'Ajuda para tabelar',type:'multi',if:a=>a.p18b&&!a.p18b.startsWith('Não'),t:'Que ajuda faria você tabelar seus serviços mais rápido?',s:'Marque todas que se aplicam.',o:['Modelos prontos de serviços e preços da minha área','Calculadora por metro, unidade ou hora','Sugestão de preço com base na minha região','Adicionais e extras (deslocamento, material, urgência)','Pedir fotos ao cliente antes de confirmar o preço','Alguém da equipe me ajudando no cadastro']},
+{id:'p20b',ch:'Modelo de cobrança',k:'Concorda com taxa por pedido',type:'single',t:'A ferramenta seria gratuita para se cadastrar e cobraria <em>uma taxa sobre cada pedido</em> realizado e pago pelo app. Você estaria de acordo?',s:'Você só paga quando recebe um serviço. Sem pedido, sem custo.',o:['Sim, faz sentido','Sim, dependendo do valor da taxa','Não concordo com nenhum tipo de cobrança']},
+{id:'p22',k:'Taxa aceitável por pedido',type:'single',t:'Qual taxa por pedido você considera <em>aceitável?</em>',o:['Até 5%','Entre 5% e 10%','Entre 10% e 15%','Entre 15% e 20%','Não aceito nenhuma taxa']},
+{id:'p21',k:'Melhor forma de pagar pela ferramenta',type:'single',t:'Qual seria a <em>melhor forma</em> de você pagar pela ferramenta?',o:['Taxa sobre cada pedido, sem mensalidade','Assinatura mensal, sem taxa por pedido','Assinatura menor + taxa menor por pedido','Não pagaria de nenhuma forma']},
+{id:'p21b',k:'Valor de assinatura aceitável',type:'single',if:a=>(a.p21||'').startsWith('Assinatura'),t:'Quanto você pagaria por mês na assinatura?',o:['Até R$ 29','R$ 30 a 49','R$ 50 a 99','R$ 100 ou mais']},
+{id:'p27b',k:'Cliente que volta: app ou direto',type:'single',t:'Imagine que você conheceu um cliente pelo app e ele quer te contratar <em>de novo</em>. O que você faria?',o:['Atenderia de novo pelo app','Atenderia pelo app se a taxa fosse menor para quem volta','Combinaria direto com ele, fora do app','Depende do cliente']},
+{id:'p28',ch:'Quase lá',k:'Chance de cadastro (0 a 10)',type:'scale',min:0,max:10,lo:'Nenhuma',hi:'Com certeza',t:'Se essa ferramenta existisse hoje na sua cidade, qual a chance de você se cadastrar no primeiro mês?'},
+{id:'p29',k:'Barreiras',type:'multi',t:'O que poderia te impedir de usar?',s:'Marque todas que se aplicam.',o:['O valor da comissão','Medo de não chegar cliente','Preço tabelado não funciona para meu serviço','Não confio em app segurando meu dinheiro','Dificuldade com tecnologia','Concorrência de preço com outros profissionais','Prefiro contato direto com o cliente','Nada me impediria','Outro']},
+{id:'p30',k:'Como ajudaria no dia a dia',type:'long',t:'Como essa ferramenta poderia ajudar no seu dia a dia?',s:'Se pudesse pedir uma função que resolvesse seu maior problema, qual seria?'},
+{id:'p31',k:'Beta Tester',type:'single',t:'Quer fazer parte do grupo seleto de <em>Beta Testers</em>?',s:'Profissionais selecionados que usam o app antes de todo mundo, com ajuda para montar o perfil e canal direto com a equipe para sugerir melhorias.',o:['Sim, quero','Talvez, me avisem','Não, obrigado']},
+];
+
+const CLI=[
+{id:'c1',ch:'Sobre você',k:'Cidade',type:'text',t:'Em qual cidade você mora?',ph:'Ex.: Vitória – ES'},
+{id:'c2',k:'Faixa de idade',type:'single',t:'Qual a sua faixa de idade?',o:['18 a 24','25 a 34','35 a 44','45 a 59','60 ou mais']},
+{id:'c7',ch:'Como você contrata',k:'Frequência',type:'single',t:'Com que frequência você contrata algum serviço?',o:['Toda semana','Todo mês','A cada 2 ou 3 meses','Poucas vezes por ano','Quase nunca']},
+{id:'c8',k:'Como encontrou o último profissional',type:'single',t:'Como você encontrou o último profissional que contratou?',o:['Indicação de conhecidos','Grupos de WhatsApp ou do condomínio','Google','Instagram','App ou site de serviços','OLX ou classificados','Já conhecia','Outro']},
+{id:'c9',k:'Tempo até agendar',type:'single',t:'Quanto tempo levou entre precisar do serviço e ter o horário marcado?',o:['No mesmo dia','1 a 2 dias','3 a 7 dias','Mais de uma semana','Desisti de contratar']},
+{id:'c11',k:'Maiores dificuldades',type:'multi',max:3,t:'Quais são as suas maiores dificuldades para contratar?',s:'Escolha até 3.',o:['Não saber em quem confiar','Demora para receber orçamento','Não ter referência de preço e medo de pagar caro','Profissional que atrasa ou não aparece','Conciliar o horário com minha rotina','Ficar negociando por WhatsApp','Insegurança em receber um desconhecido em casa','Pagamento só em dinheiro ou sem comprovante','Nenhuma garantia se o serviço ficar ruim']},
+{id:'cx',ch:'O que vem aí',type:'statement',t:'Agora imagine resolver tudo <em>num só lugar.</em>',f:['Todos os profissionais e serviços da sua região reunidos num único app.','Você vê o preço final antes de contratar, sem pedir orçamento.','Compara perfis com fotos e avaliações reais e escolhe quem vai te atender.','Marca o horário que cabe na sua rotina, em poucos toques.','Paga pelo app, e o profissional só recebe depois do serviço feito.']},
+{id:'c14b',k:'Interesse na ferramenta tudo-em-um',type:'single',t:'Seria interessante para você ter uma ferramenta em que pudesse <em>escolher o profissional, ver os preços tabelados, agendar e pagar</em>, tudo pelo app?',o:['Muito interessante','Interessante','Indiferente','Pouco interessante','Nada interessante']},
+{id:'c14c',k:'Preço tabelado ou orçamento',type:'single',t:'Você preferiria contratar com o <em>preço já tabelado</em> no app em vez de pedir orçamento?',o:['Sim, prefiro preço tabelado','Depende do serviço','Não, prefiro pedir orçamento e negociar']},
+{id:'c18',k:'Escolher ou app indicar',type:'single',t:'O que você prefere?',o:['Ver os perfis e escolher eu mesmo','Que o app indique automaticamente o melhor disponível','Tanto faz']},
+{id:'c19',k:'Pagamento antecipado',type:'single',t:'Você pagaria pelo app antes do serviço, com o dinheiro liberado ao profissional só depois de concluído?',o:['Sim','Sim, mas só com cartão','Preferiria pagar depois do serviço','Não']},
+{id:'c20',k:'Preço que pagaria',type:'single',t:'Um serviço custa R$ 100 por indicação. Quanto você pagaria pelo mesmo serviço com avaliações, pagamento protegido e agendamento na hora?',o:['Só R$ 100','Até R$ 105','Até R$ 110','Até R$ 120','Mais de R$ 120']},
+{id:'c21',k:'Primeiros serviços que contrataria',type:'multi',max:3,cols:2,t:'Quais serviços você contrataria primeiro por essa ferramenta?',s:'Escolha até 3.',o:SERV},
+{id:'c21b',k:'Recontratação: app ou direto',type:'single',t:'Você achou um ótimo profissional pelo app. Na próxima vez, como contrataria?',o:['Pelo app de novo','Direto com ele, pelo WhatsApp','Depende do serviço']},
+{id:'c22',ch:'Quase lá',k:'Chance de uso (0 a 10)',type:'scale',min:0,max:10,lo:'Nenhuma',hi:'Com certeza',t:'Se essa ferramenta existisse hoje na sua cidade, qual a chance de você usá-la nos próximos 3 meses?'},
+{id:'c23',k:'Barreiras',type:'multi',t:'O que poderia te impedir de usar?',s:'Marque todas que se aplicam.',o:['Não confio em pagar antes','Prefiro indicação de conhecidos','Preços mais altos que fora do app','Poucos profissionais na minha região','Receio com meus dados','Não gosto de baixar mais um app','Nada me impediria','Outro']},
+{id:'c24',k:'O que não pode faltar',type:'long',t:'Como essa ferramenta ajudaria no seu dia a dia?',s:'O que não pode faltar para você usar?'}
+];
+
+const QS=new URLSearchParams(location.search);
+let ans={},cur=-1,hist=[],origem=(QS.get('utm_source')||QS.get('origem')||'').slice(0,40),ref=(QS.get('ref')||'').slice(0,20),sending=false,wl=null,wlHTML='';
+const RID=Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-4);
+const stage=$('#stage'),nav=$('#nav'),go=$('#go'),fill=$('#fill'),chap=$('#chap'),INTRO=stage.innerHTML;
+const steps=()=>[Q0].concat(ans.perfil==='pro'?PRO:ans.perfil==='cli'?CLI:[]);
+const vis=q=>!q.if||q.if(ans);
+const norm=o=>o.map(x=>typeof x==='string'?{v:x,l:x}:x);
+const cq=()=>steps()[cur];
+const L='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const tick='<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="11" stroke="#FFC928" stroke-opacity=".5"/><path d="M7 12.5l3.2 3.2L17 9" stroke="#FFC928" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+
+function optBtn(q,o,i,on){
+  return `<button class="opt${on?' on':''}" data-v="${esc(o.v)}"><span class="k">${L[i]||''}</span><span><b>${esc(o.l)}</b>${o.d?`<small>${esc(o.d)}</small>`:''}</span></button>`;
+}
+function body(q){
+  const v=ans[q.id];
+  if(q.type==='statement') return `<ul class="feat">${q.f.map((x,i)=>`<li class="in d${i+2}">${tick}<span>${esc(x)}</span></li>`).join('')}</ul><div class="secret in d6">O nome ainda é segredo.</div>`;
+  if(q.type==='single'||q.type==='multi'){
+    const os=norm(q.o),sel=q.type==='multi'?(v||[]):[v];
+    const hasO=sel.includes('Outro');
+    return `<div class="opts${q.cols?' c2':''} in d2">${os.map((o,i)=>optBtn(q,o,i,sel.includes(o.v))).join('')}</div>`+
+      (os.some(o=>o.v==='Outro')?`<input class="field other" id="other" placeholder="Qual?" value="${esc(ans[q.id+'_o']||'')}" ${hasO?'':'hidden'}>`:'')+
+      (q.max?`<div class="counter" id="cnt"></div>`:'');
+  }
+  if(q.type==='scale'){
+    const n=[];for(let k=q.min;k<=q.max;k++)n.push(k);
+    return `<div class="scale${n.length>6?' n11':''} in d2">${n.map(k=>`<button class="opt${v===k?' on':''}" data-v="${k}">${k}</button>`).join('')}</div><div class="ends in d2"><span>${esc(q.lo)}</span><span>${esc(q.hi)}</span></div>`;
+  }
+  if(q.type==='grid'){
+    const g=v||{};
+    return `<div class="grid in d2">${q.rows.map((r,ri)=>`<div class="row" data-r="${ri}"><p>${esc(r)}</p><div class="seg">${q.cols.map(c=>`<button class="opt${g[r]===c?' on':''}" data-v="${esc(c)}" data-r="${ri}">${esc(c)}</button>`).join('')}</div></div>`).join('')}</div>`;
+  }
+  if(q.type==='text') return `<input class="field in d2" id="txt" autocomplete="off" placeholder="${esc(q.ph||'Digite aqui')}" value="${esc(v||'')}">`;
+  if(q.type==='long') return `<textarea class="field in d2" id="txt" placeholder="Escreva com suas palavras…">${esc(v||'')}</textarea>`;
+  if(q.type==='contact'){
+    const c=v||{};
+    return `<div class="contact in d2"><input class="field" id="nome" autocomplete="name" placeholder="Seu nome" value="${esc(c.nome||'')}"><input class="field" id="zap" type="tel" autocomplete="tel" placeholder="WhatsApp com DDD" value="${esc(c.zap||'')}"><input class="field" id="email" type="email" autocomplete="email" placeholder="E-mail" value="${esc(c.email||'')}"><label class="check"><input type="checkbox" id="extra" ${c.extra?'checked':''}><span>${esc(q.extra)}</span></label><p class="fine">Informe WhatsApp ou e-mail. Usaremos seu contato só para o convite de lançamento e testes.</p></div>`;
+  }
+  return '';
+}
+
+function render(){
+  if(cur<0){stage.innerHTML=INTRO;nav.hidden=true;fill.style.width='0';chap.textContent='Acesso antecipado';return}
+  const q=cq(),S=steps().filter(vis),pos=S.indexOf(q);
+  let ch='Acesso antecipado';for(const s of steps().slice(0,cur+1))if(s.ch)ch=s.ch;
+  chap.textContent=ch;
+  fill.style.width=(ans.perfil?Math.round(pos/S.length*100):3)+'%';
+  stage.innerHTML=`<section><h2 class="in${q.t.length>110?' long':''}">${q.t}</h2>${q.s?`<p class="sub in d1">${esc(q.s)}</p>`:''}${body(q)}</section>`;
+  nav.hidden=false;
+  update();
+  window.scrollTo(0,0);
+  const f=stage.querySelector('input.field:not([hidden]),textarea');
+  if(f&&matchMedia('(min-width:700px)').matches)setTimeout(()=>f.focus(),300);
+}
+
+function valid(q){
+  const v=ans[q.id];
+  switch(q.type){
+    case 'statement':case 'long':return true;
+    case 'single':return v!=null&&(v!=='Outro'||!!(ans[q.id+'_o']||'').trim());
+    case 'scale':return typeof v==='number';
+    case 'multi':return Array.isArray(v)&&v.length>0&&(!v.includes('Outro')||!!(ans[q.id+'_o']||'').trim());
+    case 'grid':return !!v&&q.rows.every(r=>v[r]);
+    case 'text':return !!(v||'').trim();
+    case 'contact':{const c=v||{},e=(c.email||'').trim(),z=(c.zap||'').replace(/\D/g,'');return (z.length>=10||/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e))&&(!e||/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e))}
+  }
+  return true;
+}
+function isLast(){const S=steps();for(let j=cur+1;j<S.length;j++)if(vis(S[j]))return false;return ans.perfil!=null}
+function update(){
+  const q=cq();
+  go.disabled=!valid(q);
+  go.textContent=q.type==='long'&&!(ans[q.id]||'').trim()?'Pular':isLast()?'Enviar':'Continuar';
+  if(q.type==='multi'&&q.max){const n=(ans[q.id]||[]).length;$('#cnt').textContent=n?`${n} de ${q.max} escolhidas`:'';
+    stage.querySelectorAll('.opt').forEach(b=>b.classList.toggle('off',n>=q.max&&!b.classList.contains('on')))}
+}
+
+function next(){
+  const q=cq();if(!valid(q))return;
+  const S=steps();let j=cur+1;while(j<S.length&&!vis(S[j]))j++;
+  if(j>=S.length)return finish();
+  hist.push(cur);cur=j;render();
+}
+function back(){if(hist.length){cur=hist.pop();render()}else{cur=-1;render()}}
+
+function pick(b){
+  const q=cq(),raw=b.dataset.v;
+  if(q.type==='grid'){
+    const r=q.rows[+b.dataset.r];ans[q.id]=Object.assign({},ans[q.id],{[r]:raw});
+    b.parentNode.querySelectorAll('.opt').forEach(x=>x.classList.toggle('on',x===b));
+    const nx=[...stage.querySelectorAll('.row')].find(el=>!ans[q.id][q.rows[+el.dataset.r]]);
+    if(nx&&matchMedia('(max-width:700px)').matches)nx.scrollIntoView({behavior:'smooth',block:'center'});
+    update();if(valid(q))setTimeout(()=>go.focus({preventScroll:true}),50);return;
+  }
+  if(q.type==='multi'){
+    const a=(ans[q.id]||[]).slice(),k=a.indexOf(raw);
+    if(k>=0)a.splice(k,1);else{if(q.max&&a.length>=q.max)return;a.push(raw)}
+    ans[q.id]=a;b.classList.toggle('on',k<0);
+    const o=$('#other');if(o){o.hidden=!a.includes('Outro');if(!o.hidden&&raw==='Outro')o.focus()}
+    update();return;
+  }
+  const val=q.type==='scale'?Number(raw):raw;
+  if(q.id==='perfil'&&ans.perfil&&ans.perfil!==val)ans={};
+  ans[q.id]=val;
+  stage.querySelectorAll('.opt').forEach(x=>x.classList.toggle('on',x===b));
+  const o=$('#other');
+  if(o){o.hidden=val!=='Outro';if(!o.hidden){o.focus();update();return}}
+  update();setTimeout(next,320);
+}
+
+function onInput(e){
+  const q=cq();if(!q)return;const t=e.target;
+  if(t.id==='other')ans[q.id+'_o']=t.value;
+  else if(t.id==='txt')ans[q.id]=t.value;
+  else if(q.type==='contact'){const c=Object.assign({},ans[q.id]);c[t.id]=t.type==='checkbox'?t.checked:t.value;ans[q.id]=c}
+  update();
+}
+
+function fields(){
+  const out=[['ID da resposta',RID],['Indicado por',ref],['Perfil',ans.perfil==='pro'?'Profissional':'Cliente']];
+  for(const q of steps().slice(1)){
+    if(q.type==='statement'||!vis(q))continue;
+    const v=ans[q.id],key=q.id.toUpperCase()+' · '+q.k;
+    if(q.type==='grid')q.rows.forEach(r=>out.push([q.id.toUpperCase()+' · '+r,(v&&v[r])||'']));
+    else if(q.type==='contact'){const c=v||{};out.push(['Nome',c.nome||''],['WhatsApp',c.zap||''],['E-mail',c.email||''],[q.xk,c.extra?'Sim':'Não'])}
+    else{let s=Array.isArray(v)?v.join(' | '):(v==null?'':String(v));const o=(ans[q.id+'_o']||'').trim();if(o)s=s.replace('Outro','Outro: '+o);out.push([key,s])}
+  }
+  return out;
+}
+
+function finish(){
+  nav.hidden=true;fill.style.width='100%';chap.textContent='Obrigado';
+  const pro=ans.perfil==='pro';
+  const cidade=(pro?ans.p2:ans.c1)||'';
+  const serv=pro?((ans.p1==='Outro'?ans.p1_o:ans.p1)||''):((ans.c21||[]).join(', '));
+  wl={tipo:pro?'Profissional':'Cliente'};
+  stage.innerHTML=`<section class="end">
+    <p class="eyebrow in">Resposta recebida</p>
+    <h2 class="in d1">Obrigado. Você acabou de ajudar a construir <em>o que vem aí.</em></h2>
+    <div class="launch in d5"><strong>Lançamento em janeiro de 2027</strong>${pro?'O app que leva clientes até você, com preço tabelado, agenda organizada e pagamento garantido. Sem mensalidade.':'O app para contratar serviços com preço claro, profissionais avaliados e pagamento protegido, em poucos toques.'}</div>
+    <div class="card in d6" id="wlbox">
+      <form id="wl" novalidate>
+        <span class="badge">Primeira turma · Beta Testers</span>
+        <p class="ct">Seja um dos <em>primeiros</em> e garanta vantagens exclusivas</p>
+        <p class="sub">Os primeiros ${pro?'profissionais':'clientes'} terão vantagens que quem chegar depois não terá.</p>
+        <ul class="perks">${(pro?['Perfil em destaque no lançamento','Ajuda da equipe para montar seu perfil e seus preços','Condições especiais para os primeiros profissionais','Canal direto com a equipe para sugerir melhorias']:['Acesso ao app antes de todo mundo','Vantagens exclusivas para os primeiros clientes','Aviso assim que o app chegar à sua cidade','Chance de testar novidades e opinar antes do lançamento']).map(x=>`<li>${tick}<span>${x}</span></li>`).join('')}</ul>
+        <p class="lbl">Eu sou</p>
+        <div class="seg" id="tipo">${['Cliente','Profissional','Empresa'].map(t=>`<button type="button" class="opt${wl.tipo===t?' on':''}" data-t="${t}">${t}</button>`).join('')}</div>
+        <input class="field" name="nome" placeholder="Nome" autocomplete="name">
+        <input class="field" name="contato" placeholder="WhatsApp ou e-mail" autocomplete="email">
+        <input class="field" name="cidade" placeholder="Cidade" value="${esc(cidade)}">
+        <input class="field" name="serv" id="servf" placeholder="${pro?'Serviço que oferece':'Serviço que procura'}" value="${esc(serv)}">
+        <label class="check"><input type="checkbox" name="extra"><span>${pro?'Topo uma conversa de 15 minutos com a equipe':'Topo testar a versão beta antes do lançamento'}</span></label>
+        <label class="check"><input type="checkbox" name="ok"><span>Aceito receber contato sobre o lançamento, conforme a <a href="https://finddo.com.br/privacidade/" target="_blank" rel="noopener">Política de Privacidade</a>.</span></label>
+        <button class="cta" id="wlgo" type="submit" disabled>Entrar na lista de espera</button>
+        <button class="linkbtn" type="button" id="wlskip">Agora não</button>
+        <p class="status" id="wlst"></p>
+      </form>
+    </div>
+    <div class="card in d6" id="inv">
+      <p class="ct">Convide quem merece chegar primeiro</p>
+      <p class="sub">Este convite é pessoal. Envie para quem também vive essa rotina, ${pro?'colegas de profissão e clientes que você atende':'amigos, família e profissionais de confiança'}, e deixe a surpresa para o final.</p>
+      <div class="invbtns"><button class="cta" id="share" type="button" hidden>Enviar convite</button><a class="ghost wa" id="wa" target="_blank" rel="noopener">WhatsApp</a><button class="ghost" id="copy" type="button">Copiar link</button></div>
+      <input class="lnk" id="lnk" readonly aria-label="Link do convite">
+      <p class="status" id="cpst"></p>
+    </div>
+    <p class="status" id="st"></p>
+  </section>`;
+  if(navigator.share)$('#share').hidden=false;
+  setInvite();
+  window.scrollTo(0,0);
+  send();
+}
+function inviteUrl(){return BASE+'?origem=convite&ref='+RID}
+function inviteText(){return 'Recebi um convite para uma pesquisa fechada sobre algo novo para quem contrata e presta serviços. São 3 minutos, e quem responde conhece o projeto antes de todo mundo: '+inviteUrl()}
+function setInvite(){const w=$('#wa'),l=$('#lnk');if(w)w.href='https://wa.me/?text='+encodeURIComponent(inviteText());if(l)l.value=inviteUrl()}
+const isMail=c=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c);
+function wlValid(){const f=$('#wl');if(!f)return false;const c=f.contato.value.trim();return !!f.nome.value.trim()&&(isMail(c)||c.replace(/\D/g,'').length>=10)&&f.ok.checked}
+function wlDone(r){
+  const f=$('#wl'),nome=f.nome.value.trim().split(' ')[0],c=f.contato.value.trim();
+  $('#wlbox').innerHTML=`<div class="okbox"><svg width="44" height="44" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="11" fill="#FFC928"/><path d="M7 12.5l3.2 3.2L17 9" stroke="#0D4F68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><p class="ct">${r==='exists'?'Você já estava na lista, ':'Você está na lista, '}${esc(nome)}.</p><p class="sub">${r==='exists'?'Atualizamos seus dados. ':''}Vamos avisar você em ${esc(c)} antes do lançamento.</p></div>`;
+}
+function wlSubmit(e){
+  e.preventDefault();if(!wlValid())return;
+  const f=$('#wl');
+  const papel={Cliente:'cliente',Profissional:'profissional',Empresa:'empresa'}[wl.tipo]||'cliente';
+  const d={papel,nome:f.nome.value.trim().slice(0,120),contato:f.contato.value.trim().slice(0,160),cidade:f.cidade.value.trim().slice(0,80)||null,servico:f.serv.value.trim().slice(0,160)||null,consent:true,origem:(f.extra.checked?'pesquisa-beta':'pesquisa')};
+  $('#wlgo').disabled=true;$('#wlst').textContent='Enviando…';
+  post('waitlist',d).then(()=>wlDone('ok')).catch(()=>{$('#wlgo').disabled=false;$('#wlst').textContent='Não conseguimos enviar. Tente de novo.'});
+}
+async function copyLink(){
+  const l=$('#lnk'),st=$('#cpst');
+  try{await navigator.clipboard.writeText(l.value);st.textContent='Link copiado.'}
+  catch(e){l.focus();l.select();st.textContent='Selecione o link acima e copie.'}
+}
+async function shareLink(){
+  try{await navigator.share({title:'Convite',text:inviteText()})}catch(e){if(e&&e.name!=='AbortError')$('#cpst').textContent='Use o WhatsApp ou copie o link.'}
+}
+function answers(){
+  const out={};
+  for(const q of steps().slice(1)){
+    if(q.type==='statement'||!vis(q))continue;
+    let v=ans[q.id];const o=(ans[q.id+'_o']||'').trim().slice(0,120);
+    if(Array.isArray(v))v=v.map(x=>x==='Outro'&&o?'Outro: '+o:x);
+    else if(v==='Outro'&&o)v='Outro: '+o;
+    else if(typeof v==='string')v=v.trim().slice(0,q.type==='long'?1500:120);
+    if(v!=null&&v!=='')out[q.id]=v;
+  }
+  return out;
+}
+function send(){
+  const st=$('#st');if(sending)return;
+  sending=true;st.textContent='Salvando sua resposta…';
+  post('survey_responses',{perfil:ans.perfil,answers:answers(),rid:RID,ref:ref||null,origem:origem||null,form_version:3})
+    .then(()=>{sending=false;st.textContent=''})
+    .catch(()=>{sending=false;st.innerHTML='Não conseguimos salvar. <button class="ghost" id="retry" style="margin-left:8px;min-height:36px;padding:6px 14px">Tentar de novo</button>'});
+}
+
+document.addEventListener('click',e=>{
+  if(e.target.closest('#start')){cur=0;hist=[];render();return}
+  if(e.target.closest('#retry')){send();return}
+  const t=e.target.closest('#tipo [data-t]');if(t){wl.tipo=t.dataset.t;t.parentNode.querySelectorAll('.opt').forEach(x=>x.classList.toggle('on',x===t));const sf=$('#servf');if(sf)sf.placeholder=wl.tipo==='Cliente'?'Serviço que procura':'Serviço que oferece';return}
+  if(e.target.closest('#wlskip')){wlHTML=$('#wlbox').innerHTML;$('#wlbox').innerHTML='<p class="sub" style="margin:0">Sem problema. Se mudar de ideia, <button class="linkbtn" type="button" id="wlback">entre na lista aqui</button>.</p>';return}
+  if(e.target.closest('#wlback')){$('#wlbox').innerHTML=wlHTML;$('#wlgo').disabled=!wlValid();return}
+  if(e.target.closest('#copy')){copyLink();return}
+  if(e.target.closest('#share')){shareLink();return}
+  const b=e.target.closest('#stage .opt[data-v]');if(b&&cur>=0)pick(b);
+});
+stage.addEventListener('input',e=>{if(e.target.closest('#wl')){$('#wlgo').disabled=!wlValid();return}onInput(e)});
+stage.addEventListener('submit',wlSubmit);
+stage.addEventListener('change',e=>{if(e.target.closest('#wl')){$('#wlgo').disabled=!wlValid();return}onInput(e)});
+go.addEventListener('click',next);
+$('#back').addEventListener('click',back);
+document.addEventListener('keydown',e=>{
+  const tg=e.target,typing=tg.matches&&tg.matches('input,textarea');
+  if(cur<0){if(e.key==='Enter'&&$('#start')){e.preventDefault();cur=0;render()}return}
+  if(nav.hidden)return;
+  if(e.key==='Enter'){
+    if(tg.tagName==='TEXTAREA'&&!(e.metaKey||e.ctrlKey))return;
+    if(tg.tagName==='BUTTON'&&tg!==go&&tg.id!=='back')return;
+    e.preventDefault();next();return;
+  }
+  if(typing||e.metaKey||e.ctrlKey||e.altKey)return;
+  const q=cq();if(q.type!=='single'&&q.type!=='multi')return;
+  const i=L.indexOf(e.key.toUpperCase());const bs=stage.querySelectorAll('.opt');
+  if(i>=0&&bs[i])pick(bs[i]);
+});
+}
 </script>
 </body>
 </html>
