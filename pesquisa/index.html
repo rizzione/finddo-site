@@ -1,16 +1,54 @@
-<!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Pesquisa FindDO | 2 minutos para criar o app de serviços</title><meta name="description" content="Você contrata ou presta serviços? Responda 9 perguntas rápidas e ajude a criar a FindDO, o app para contratar serviços com preço claro e pagamento protegido.">
-<meta name="color-scheme" content="only light"><meta name="theme-color" content="#0D4F68">
-<link rel="canonical" href="https://finddo.com.br/pesquisa/">
-<link rel="icon" href="/favicon.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta property="og:type" content="website"><meta property="og:site_name" content="FindDO"><meta property="og:locale" content="pt_BR">
-<meta property="og:title" content="Pesquisa FindDO: 2 minutos para ajudar a criar o app"><meta property="og:description" content="Você contrata ou presta serviços? Conte como é hoje e entre antes de todo mundo.">
-<meta property="og:url" content="https://finddo.com.br/pesquisa/"><meta property="og:image" content="https://finddo.com.br/og.jpg"><meta name="twitter:card" content="summary_large_image">
-<link rel="preload" href="/fonts/inter-700.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/pesquisa/pesquisa.css?v=2">
-</head><body>
-<header class="hdr"><a class="brand" href="/" aria-label="FindDO, página inicial"><img src="/icon.png" alt="" width="32" height="32"><span>Find<b>DO</b></span></a><div class="prog" id="prog" hidden><i id="fill"></i></div><span class="count" id="count"></span></header>
-<main id="app" aria-live="polite"><noscript><p class="wrap">Ative o JavaScript para responder à pesquisa.</p></noscript></main>
-<script src="/pesquisa/pesquisa.js?v=2"></script>
-</body></html>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Convite · Pesquisa de acesso antecipado</title>
+<meta name="description" content="Contratar e prestar serviços está prestes a ficar muito mais simples. Responda em 3 minutos e conheça antes de todo mundo.">
+
+<!-- Prévia no WhatsApp, Instagram, Facebook, LinkedIn e iMessage -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="FindDO">
+<meta property="og:title" content="Você recebeu um convite exclusivo">
+<meta property="og:description" content="Contratar e prestar serviços está prestes a ficar muito mais simples. Responda em 3 minutos e conheça antes de todo mundo.">
+<meta property="og:url" content="https://finddo.com.br/pesquisa/">
+<meta property="og:image" content="https://finddo.com.br/pesquisa/convite.jpg">
+<meta property="og:image:secure_url" content="https://finddo.com.br/pesquisa/convite.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Convite para a pesquisa de acesso antecipado">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#041419">
+
+<style>
+html,body{margin:0;height:100%;background:#041419}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0;display:block}
+p{position:fixed;inset:auto 0 40%;margin:0;text-align:center;color:rgba(245,240,230,.6);font:15px system-ui,sans-serif}
+a{color:#FFC928}
+</style>
+</head>
+<body>
+<p id="msg">Carregando o convite…</p>
+<script>
+// Cole aqui o link do App da Web (o que termina em /exec)
+const FORM_URL = 'https://script.google.com/macros/s/AKfycby9SQr7bF96NWAAdYLGhHqV4eWUI2Uj2pCIpC9AMopj_tPXU3w-CYK9PoQpRpR882BjsQ/exec';
+
+// Repassa ?origem=… e ?ref=… para o formulário, para o rastreio continuar funcionando
+const src = FORM_URL + location.search;
+const f = document.createElement('iframe');
+f.src = src;
+f.title = 'Pesquisa de acesso antecipado';
+f.allow = 'clipboard-write; web-share';
+f.onload = () => { document.getElementById('msg').hidden = true; };
+document.body.appendChild(f);
+setTimeout(() => {
+  const m = document.getElementById('msg');
+  if (m.hidden) return;
+  const a = document.createElement('a'); a.href = src; a.textContent = 'Abra a pesquisa aqui';
+  m.textContent = 'Demorando? '; m.append(a, '.');
+}, 8000);
+</script>
+</body>
+</html>
