@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /convite/
 
 Sitemap: https://finddo.com.br/sitemap.xml
