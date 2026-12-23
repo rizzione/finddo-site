@@ -250,7 +250,7 @@ header.nav{position:sticky}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
 
 /* faixa de serviços em movimento */
-.ribbon{background:var(--amber);padding:14px 0;transform:rotate(-1.6deg);margin:34px -2vw 10px;box-shadow:0 10px 30px rgba(229,174,0,.25);overflow:hidden}
+.ribbon{background:var(--amber);padding:14px 0;margin:34px 0 10px;box-shadow:0 10px 30px rgba(229,174,0,.25);overflow:hidden}
 .mq{overflow:hidden;white-space:nowrap}
 .mq+.mq{margin-top:8px}
 .mqt{display:inline-flex;gap:0;animation:mq 60s linear infinite}
