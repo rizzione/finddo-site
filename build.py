@@ -96,7 +96,7 @@ s = s.replace('<img src="/img/profissionais.webp" alt="Profissionais com preço 
 s = s.replace('<p class="kicker">Serviços</p>', '<p class="kicker"><a href="/servicos/">Serviços</a></p>', 1) if '<a href="/servicos/">Serviços</a></p>' not in s else s
 open('index.html', 'w').write(s)
 home_ld = {'@context': 'https://schema.org', '@graph': [ORG, {'@type': 'WebSite', '@id': SITE + '/#site', 'url': SITE + '/', 'name': 'FindDO', 'inLanguage': 'pt-BR', 'publisher': {'@id': SITE + '/#org'}}]}
-rehead('index.html', 'FindDO — Encontre. Contrate. Resolva.', f'Mais de 70 tipos de serviço em um só app: casa, beleza, reformas, consultoria, aulas, eventos e muito mais. Profissionais verificados, preço claro e pagamento protegido.', '/', home_ld)
+rehead('index.html', 'FindDO — Encontre. Contrate. Resolva.', 'Mais de 70 tipos de serviço em um só app: casa, beleza, reformas, consultoria, aulas e eventos. Profissionais verificados, preço claro e pagamento protegido.', '/', home_ld)
 rehead('privacidade/index.html', 'Política de Privacidade | FindDO', 'Como a FindDO coleta, usa e protege seus dados pessoais, conforme a LGPD.', '/privacidade/')
 rehead('termos/index.html', 'Termos de Uso | FindDO', 'Regras de uso da plataforma FindDO para clientes, profissionais e empresas.', '/termos/')
 rehead('excluir-conta/index.html', 'Excluir conta | FindDO', 'Como pedir a exclusão da sua conta FindDO e dos seus dados.', '/excluir-conta/')

@@ -78,7 +78,7 @@ AREAS = [
   [('O atendimento pode ser online?', 'Sim. Muitos consultores atendem por videochamada, e isso aparece no perfil.'),
    ('Os profissionais têm registro?', 'Para profissões regulamentadas, como contador (CRC) e advogado (OAB), a FindDO pede o número de registro no cadastro.')]),
  ('tecnologia-e-design', 'Tecnologia e design', 'code',
-  'Criação de sites, design gráfico, social media e suporte de TI',
+  'Sites, design gráfico, social media e suporte de TI',
   'Para colocar seu negócio na internet e manter tudo funcionando: sites, design, redes sociais, vídeo e suporte técnico.',
   [('Sites e lojas virtuais', 'Criação de sites, landing pages e lojas virtuais.'),
    ('Design gráfico', 'Logotipo, identidade visual, cardápios, cartões e materiais impressos.'),
