@@ -27,7 +27,7 @@ def head(title, desc, path, ld=None, robots='index,follow'):
 <meta property="og:image" content="{SITE}/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="FindDO: Encontre. Contrate. Resolva.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/fonts/inter-800.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/site.css?v=3"><script src="/consent.js?v=1" defer></script>{ld_html}
+<link rel="stylesheet" href="/site.css?v=3"><script src="/consent.js?v=2" defer></script>{ld_html}
 </head><body>
 '''
 

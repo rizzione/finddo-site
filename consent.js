@@ -3,7 +3,7 @@
    A escolha fica salva neste navegador; "Preferências de cookies" no rodapé reabre o aviso. */
 (function () {
   'use strict';
-  var GA_ID = '';                         // ex.: 'G-XXXXXXXXXX' — vazio = Analytics desligado e aviso escondido
+  var GA_ID = 'G-G59YY2J6KM';                         // ex.: 'G-XXXXXXXXXX' — vazio = Analytics desligado e aviso escondido
   var KEY = 'finddo-cookies-v1';
   if (!/^G-[A-Z0-9]{4,}$/.test(GA_ID)) return;
 
