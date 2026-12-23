@@ -1,0 +1,22 @@
+# Mantém o banco da FindDO (Supabase, plano grátis) ativo.
+# O plano grátis pausa o projeto depois de ~7 dias sem uso, e aí a lista de espera do site para de salvar.
+# Este robô faz uma consulta leve a cada 2 dias. Não lê nem grava dados: só toca o banco.
+name: Manter banco ativo
+on:
+  schedule:
+    - cron: '17 9 */2 * *'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Consulta leve ao banco
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' \
+            -H 'apikey: sb_publishable_jk5vFTiGSpD97bvya1pdyA_eIjNrRqR' \
+            'https://ojxmkynwvaendusfwvbw.supabase.co/rest/v1/waitlist?select=id&limit=1')
+          echo "Resposta do banco: $code"
+          # 401 = banco no ar e protegido (o público não pode ler a lista), que é o esperado.
+          case "$code" in 200|401|403) exit 0;; *) echo "Banco não respondeu como esperado"; exit 1;; esac
