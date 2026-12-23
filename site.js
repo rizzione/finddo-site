@@ -1,5 +1,7 @@
 /* FindDO site: service finder + waiting list (Supabase, insert-only) */
 (function () {
+  // não deixar outro site exibir o FindDO dentro de um quadro (clickjacking)
+  if (window.top !== window.self) { try { window.top.location.replace(window.location.href); } catch (e) { document.documentElement.style.display = 'none'; } return; }
   var SB = 'https://ojxmkynwvaendusfwvbw.supabase.co/rest/v1/waitlist';
   var KEY = 'sb_publishable_jk5vFTiGSpD97bvya1pdyA_eIjNrRqR';
   var $ = function (id) { return document.getElementById(id); };
@@ -77,13 +79,24 @@
       headers: { apikey: KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
       body: JSON.stringify({ papel: f.papel.value, nome: nome, contato: contato, cidade: cidade, servico: f.servico.value.trim() || null, consent: true, origem: 'site' })
     }).then(function (r) {
-      if (!r.ok) throw new Error(r.status);
+      if (!r.ok) return r.json().catch(function () { return {}; }).then(function (j) {
+        var code = (j && j.code) || '';
+        if (code === '23505') { f.reset(); label(); msg.textContent = 'Você já está na lista com esse contato. Avisamos assim que a FindDO chegar à sua cidade.'; msg.classList.add('ok'); return 'done'; }
+        if (code === '54000') { msg.textContent = 'Muita gente se cadastrando agora. Tente de novo em um minuto.'; msg.classList.add('err'); return 'done'; }
+        if (code === '22023') { msg.textContent = 'Tire links e símbolos como < > do nome, da cidade ou do serviço e tente de novo.'; msg.classList.add('err'); return 'done'; }
+        throw new Error(r.status);
+      });
+      return 'ok';
+    }).then(function (st) {
+      if (st === 'done') return;
       f.reset(); label();
       msg.textContent = 'Pronto, ' + nome.split(' ')[0] + '! Você está na lista. Avisamos assim que a FindDO chegar à sua cidade.'; msg.classList.add('ok');
     }).catch(function () {
       var body = 'Quero entrar na lista de espera da FindDO.\n\nSou: ' + f.papel.value + '\nNome: ' + nome + '\nContato: ' + contato + '\nCidade: ' + cidade + '\nServiço: ' + (f.servico.value.trim() || '-');
       var href = 'mailto:contato@finddo.com.br?subject=' + encodeURIComponent('Lista de espera FindDO') + '&body=' + encodeURIComponent(body);
-      msg.innerHTML = 'Não conseguimos salvar agora. <a href="' + href + '">Enviar por e-mail</a> com seus dados já preenchidos.'; msg.classList.add('err');
+      msg.textContent = 'Não conseguimos salvar agora. ';
+      var a = document.createElement('a'); a.href = href; a.textContent = 'Enviar por e-mail'; msg.appendChild(a);
+      msg.appendChild(document.createTextNode(' com seus dados já preenchidos.')); msg.classList.add('err');
     }).then(function () { btn.disabled = false; btn.textContent = 'Entrar na lista de espera'; });
   });
 })();
